@@ -64,7 +64,7 @@ class PhotoController extends Controller
                             </button>
 
                             <a href="javascript:void(0)"
-                               onclick="openWindow(\'/fcl/report/contPhoto' . $cont->id . '\')"
+                               onclick="openWindow(\'/fcl/report/photoCont' . $cont->id . '\')"
                                class="btn btn-sm btn-info">
                                 <i class="fa fa-eye"></i>
                             </a>
@@ -101,7 +101,7 @@ class PhotoController extends Controller
                 ->addColumn('buang_empty', function ($cont) {
                     return '
                         <a href="javascript:void(0)"
-                           onclick="openWindow(\'/fcl/realisasi/mty-detail' . $cont->id . '\')"
+                           onclick="openWindow(\'/fcl/delivery/gateOutDetil/' . $cont->id . '\')"
                            class="btn btn-sm btn-info">
                             <i class="fa fa-eye"></i>
                         </a>

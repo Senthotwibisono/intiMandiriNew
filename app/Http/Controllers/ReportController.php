@@ -538,7 +538,7 @@ class ReportController extends Controller
             ->addColumn('tglDok', fn($m) => $m->tgl_dok ?? '-')
         
             // location
-            ->addColumn('location', fn($m) => $m->mostItemsLocation()->Rack->name ?? 'Location not found')
+            ->addColumn('location', fn($m) => $m->mostItemsLocation()->Rack->name ?? 'Intimandiri Utama Trans')
             ->rawColumns(['detil', 'desc'])
             ->make(true);
     }
@@ -868,7 +868,7 @@ class ReportController extends Controller
             ->addColumn('tglDok', fn($m) => $m->tgl_dok ?? '-')
         
             // location
-            ->addColumn('location', fn($m) => $m->mostItemsLocation()->Rack->name ?? 'Location not found')
+            ->addColumn('location', fn($m) => $m->mostItemsLocation()->Rack->name ?? 'Intimandiri Utama Trans')
             ->rawColumns(['detil', 'desc'])
             ->make(true);
     }

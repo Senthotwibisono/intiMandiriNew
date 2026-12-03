@@ -81,7 +81,8 @@ class ContainerDokController extends Controller
             return '<button class="btn btn-outline-warning editButton" data-id="'.$cont->id.'"><i class="fa fa-pen"></i></button>';
         })
         ->addColumn('photo', function($cont){
-            return '<button class="btn btn-outline-info photoButton" data-id="'.$cont->id.'"><i class="fa fa-camera"></i></button>';
+            $herf = '/fcl/report/photoCont';
+            return '<a href="javascript:void(0)" onclick="openWindow(\''.$herf.$cont->id.'\')" class="btn btn-sm btn-info"><i class="fa fa-eye"></i></a>';
         })
         ->addColumn('nojob', function($cont){
             return $cont->job->nojoborder ?? '-';

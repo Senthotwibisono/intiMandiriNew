@@ -59,7 +59,7 @@ class ReportManifest implements FromCollection, WithMapping, WithHeadings, Shoul
             $manifest->dokumen->name ?? 'Belum Tersedia',
             $manifest->no_dok ?? '-',
             $manifest->tgl_dok ?? '-',
-            $manifest->mostItemsLocation()->Rack->name ?? 'Location not found',
+            $manifest->mostItemsLocation()->Rack->name ?? 'Intimandiri Utama Trans',
             $manifest->descofgoods ?? '-',
             $manifest->lamaTimbun(),
         ];

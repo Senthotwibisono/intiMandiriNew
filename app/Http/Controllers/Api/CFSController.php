@@ -398,14 +398,14 @@ class CFSController extends Controller
                     "TARIF" => $tarif
                 ];
 
-                $OldOrder = Header::where('no_order', $data['HEADER']['NO_ORDER'])->first();
-                if ($OldOrder) {
-                    return response()->json([
-                        'status' => false,
-                        'success' => false,
-                        'message' => 'No Order sudah pernah di ajukan pada : ' . $OldOrder->created_at . '. Harapn Cancel terlebih dahulu',
-                    ]);
-                }
+                // $OldOrder = Header::where('no_order', $data['HEADER']['NO_ORDER'])->whereNot('status', 'C')->first();
+                // if ($OldOrder) {
+                //     return response()->json([
+                //         'status' => false,
+                //         'success' => false,
+                //         'message' => 'No Order sudah pernah di ajukan pada : ' . $OldOrder->created_at . '. Harapn Cancel terlebih dahulu',
+                //     ]);
+                // }
                 
                 DB::transaction(function() use ($data, $manifest, $tglKeluar, $request){
                     // dd($request->jenis_transaksi);
@@ -612,7 +612,7 @@ class CFSController extends Controller
             ], 400);
         }
 
-        $header = Header::where('no_order', $request->no_order)->first();
+        $header = Header::where('no_order', $request->no_order)->orderByDesc('id')->first();
         if (!$header) {
             return response()->json([
                 'status' => false,

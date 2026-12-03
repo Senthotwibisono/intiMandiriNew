@@ -287,8 +287,8 @@ class PengirimanDataCFSController extends Controller
 
     public function CoariKMS()
     {
-        $manifestes = Manifest::whereNotNull('tglstripping')->whereNotNull('tgl_hbl')->where('coari_cfs_flag', 'N')->get();
-        // dd($manifest);
+        $manifestes = Manifest::whereNotNull('tglstripping')->whereNotNull('tgl_hbl')->where('coari_cfs_flag', 'N')->get()->take(50);
+        // dd($manifestes);
 
         \SoapWrapper::override(function ($service) {
             $service
@@ -307,132 +307,149 @@ class PengirimanDataCFSController extends Controller
                 ]);                                                   
         });
         foreach ($manifestes as $manifest) {
-            $tglMasuk = $manifest->cont->tglmasuk ? Carbon::parse($manifest->cont->tglmasuk)->format('Ymd') : null;
-            $jamMasuk = $manifest->cont->jammasuk ? Carbon::parse($manifest->cont->jammasuk)->format('His') : null;
-            $tglTiba = Carbon::parse($manifest->job->eta)->format('Ymd');
-            $dataHeader = [
-                'kd_dok' => 5,
-                'kd_tps' => '1MUT',
-                'nm_angkut' => $manifest->job->PLP->nm_angkut ?? '-',
-                'no_voy_flight' => $manifest->job->voy ?? '-',
-                'call_sign' => $manifest->job->PLP->call_sign ?? '-',
-                'TGL_TIBA' => $tglTiba,
-                'KD_GUDANG' => '1MUT',
-                'REF_NUMBER' => $manifest->notally ?? '-',
-            ];
-
-            $tglBLawb = $manifest->tgl_hbl ? Carbon::parse($manifest->tgl_hbl)->format('Ymd') : null;
-            // dd($tglBLawb);
-            $tglMasterBL = $manifest->job->tgl_master_bl ? Carbon::parse($manifest->job->tgl_master_bl)->format('Ymd') : null;
-            $tglBC11 = $manifest->job->ttgl_bc11 ? Carbon::parse($manifest->job->ttgl_bc11)->format('Ymd') : null;
-            $tglDokInout = $manifest->job->ttgl_plp ? Carbon::parse($manifest->job->ttgl_plp)->format('Ymd') : null;
-            $wkInOut = $tglMasuk.$jamMasuk;
-            $pelMuat = ($manifest->cont->job && $manifest->cont->job->muat && $manifest->cont->job->muat->kode) ? $manifest->cont->job->muat->kode : '';
-            $pelTransit = ($manifest->cont->transit && $manifest->cont->transit->kode) ? $manifest->cont->job->transit->kode : '';
-            $pelBongkar = ($manifest->cont->bongkar && $manifest->cont->bongkar->kode) ? $manifest->cont->job->bongkar->kode : '';
-            $isDaunMas = in_array($manifest->job->forwarding_id, [9273, 9269, 9214]);
-            $dataDetil = [
-                'no_bl_awb' => $manifest->nohbl,
-                'tgl_bl_awb' => $tglBLawb,
-                'no_master_bl_awb' => $manifest->job->nombl,
-                'tgl_master_bl_awb' => $tglMasterBL,
-                'id_consignee' => $manifest->customer->id ?? null,
-                'consignee' => $manifest->customer->name ?? null,
-                'bruto' => $manifest->weight ?? 0,
-                'no_bc11' => $manifest->job->tno_bc11,
-                'tgl_bc11' => $tglBC11,
-                'no_pos_bc11' => $manifest->no_pos_bc11 ?? null,
-                'cont_asal' => $manifest->cont->nocontainer ?? null,
-                'seri_kemas' => 1,
-                'kd_kemas' => $manifest->packing->code ?? null,
-                'jml_kemas' => $manifest->quantity ?? 0,
-                'kd_timbun' => $manifest->kd_timbun ?? null,
-                'kd_dok_inout' => 3,
-                'no_dok_inout' => $manifest->job->noplp,
-                'tgl_dok_inout' => $tglDokInout,
-                'wk_inout' => $wkInOut,
-                'kd_sar_angkut_inout' => 1,
-                'no_pol' => $manifest->cont->nopol ?? null,
-                'pel_muat' => $pelMuat ?? null,
-                'pel_transit' => $pelTransit ?? null,
-                'pel_bongkar' => $pelBongkar ?? null,
-                'gudang_tujuan' => '1MUT',
-                'kode_kantor' => '040300',
-                'no_daftar_pabean' => null,
-                'tgl_daftar_pabean' => null,
-                'no_segel_bc' => null,
-                'tgl_segel_bc' => null,
-                'no_ijin_tps' => null,
-                'tgl_ijin_tps' => null,
-                'nama_consolidator' => $isDaunMas ? 'CV. DAUN MAS MULIA' : 'PT. LOGISTIK KARYA BERMITRA',
-                'npwp_consolidator' => $isDaunMas ? '0270758527042000' : '0924302722427000',
-                'alamat_consolidator' => $isDaunMas
-                    ? 'JLN. YOS SUDARSO KEBON BAWANG FORT BARAT NO. 16 KEBON BAWANG TANJUNG PRIOK'
-                    : 'JL. BINTARA 9 NO. 158 RT. 001 RW. 005 BINTARA BEKASI BARAT KOTA BEKASI JAWA BARAT 97134',
-            ];
-
-
-
-            // Tambahkan elemen utama
-            $xml = new \SimpleXMLElement('<?xml version="1.0" encoding="utf-8"?><DOCUMENT></DOCUMENT>');
-
-            // Tambahkan elemen utama
-            $xmldata = $xml->addAttribute('xmlns', 'cocokms.xsd');
-            $xmldata = $xml->addChild('COCOKMS');
-            $headerXml = $xmldata->addChild('HEADER');
-            $detailXml = $xmldata->addChild('DETIL');
-            $kmsXml = $detailXml->addChild('KMS');
-                    
-            // Konversi array ke XML
-            $this->arrayToXml($dataHeader, $headerXml);
-            $this->arrayToXml($dataDetil, $kmsXml);
-                    
-            // Tambahkan deklarasi XML secara manual saat menyimpan atau mencetak
-            // $dom = new DOMDocument('1.0', 'UTF-8');
-            // $dom->preserveWhiteSpace = false;
-            // $dom->formatOutput = true;
-            // $dom->loadXML($xml->asXML());
-                    
-            // // Output hasil XML dengan deklarasi yang benar
-            // echo $dom->saveXML();
-            
-            // Dump hasil XML
-            // dd($xml);
-
-            $output = preg_replace('/\s+/', ' ', $xml->asXML());
-            // dd($output);
+            try {
+                //code...
+                $tglMasuk = $manifest->cont->tglmasuk ? Carbon::parse($manifest->cont->tglmasuk)->format('Ymd') : null;
+                $jamMasuk = $manifest->cont->jammasuk ? Carbon::parse($manifest->cont->jammasuk)->format('His') : null;
+                $tglTiba = Carbon::parse($manifest->job->eta)->format('Ymd');
+                $dataHeader = [
+                    'kd_dok' => 5,
+                    'kd_tps' => '1MUT',
+                    'nm_angkut' => $manifest->job->PLP->nm_angkut ?? '-',
+                    'no_voy_flight' => $manifest->job->voy ?? '-',
+                    'call_sign' => $manifest->job->PLP->call_sign ?? '-',
+                    'TGL_TIBA' => $tglTiba,
+                    'KD_GUDANG' => '1MUT',
+                    'REF_NUMBER' => $manifest->notally ?? '-',
+                ];
     
-            $datas = [
-                'Username' => $this->user, 
-                'Password' => $this->password,
-                'fStream' => $output,
-            ];
-            $userName = $this->user;
-            $password = $this->password;
-
-            // dd($datas);
-   
-            \SoapWrapper::service('CoarriCodeco_Kemasan', function ($service) use ($output, $userName, $password) {        
-                $this->response = $service->call('CoarriCodeco_Kemasan', [
-                    'fstream' => $output,
-                    'Username' => $userName,
-                    'Password' => $password,
-                ]);      
-            });
-            $response = $this->response;
+                $tglBLawb = $manifest->tgl_hbl ? Carbon::parse($manifest->tgl_hbl)->format('Ymd') : null;
+                // dd($tglBLawb);
+                $tglMasterBL = $manifest->job->tgl_master_bl ? Carbon::parse($manifest->job->tgl_master_bl)->format('Ymd') : null;
+                $tglBC11 = $manifest->job->ttgl_bc11 ? Carbon::parse($manifest->job->ttgl_bc11)->format('Ymd') : null;
+                $tglDokInout = $manifest->job->ttgl_plp ? Carbon::parse($manifest->job->ttgl_plp)->format('Ymd') : null;
+                $wkInOut = $tglMasuk.$jamMasuk;
+                $pelMuat = ($manifest->cont->job && $manifest->cont->job->muat && $manifest->cont->job->muat->kode) ? $manifest->cont->job->muat->kode : '';
+                $pelTransit = ($manifest->cont->transit && $manifest->cont->transit->kode) ? $manifest->cont->job->transit->kode : '';
+                $pelBongkar = ($manifest->cont->bongkar && $manifest->cont->bongkar->kode) ? $manifest->cont->job->bongkar->kode : '';
+                $isDaunMas = in_array($manifest->job->forwarding_id, [9273, 9269, 9214]);
+                $dataDetil = [
+                    'no_bl_awb' => $manifest->nohbl,
+                    'tgl_bl_awb' => $tglBLawb,
+                    'no_master_bl_awb' => $manifest->job->nombl,
+                    'tgl_master_bl_awb' => $tglMasterBL,
+                    'id_consignee' => $manifest->customer->id ?? null,
+                    'consignee' => $manifest->customer->name ?? null,
+                    'bruto' => $manifest->weight ?? 0,
+                    'no_bc11' => $manifest->job->tno_bc11,
+                    'tgl_bc11' => $tglBC11,
+                    'no_pos_bc11' => $manifest->no_pos_bc11 ?? null,
+                    'cont_asal' => $manifest->cont->nocontainer ?? null,
+                    'seri_kemas' => 1,
+                    'kd_kemas' => $manifest->packing->code ?? null,
+                    'jml_kemas' => $manifest->quantity ?? 0,
+                    'kd_timbun' => $manifest->kd_timbun ?? null,
+                    'kd_dok_inout' => 3,
+                    'no_dok_inout' => $manifest->job->noplp,
+                    'tgl_dok_inout' => $tglDokInout,
+                    'wk_inout' => $wkInOut,
+                    'kd_sar_angkut_inout' => 1,
+                    'no_pol' => $manifest->cont->nopol ?? null,
+                    'pel_muat' => $pelMuat ?? null,
+                    'pel_transit' => $pelTransit ?? null,
+                    'pel_bongkar' => $pelBongkar ?? null,
+                    'gudang_tujuan' => '1MUT',
+                    'kode_kantor' => '040300',
+                    'no_daftar_pabean' => null,
+                    'tgl_daftar_pabean' => null,
+                    'no_segel_bc' => null,
+                    'tgl_segel_bc' => null,
+                    'no_ijin_tps' => null,
+                    'tgl_ijin_tps' => null,
+                    'nama_consolidator' => $isDaunMas ? 'CV. DAUN MAS MULIA' : 'PT. LOGISTIK KARYA BERMITRA',
+                    'npwp_consolidator' => $isDaunMas ? '0270758527042000' : '0924302722427000',
+                    'alamat_consolidator' => $isDaunMas
+                        ? 'JLN. YOS SUDARSO KEBON BAWANG FORT BARAT NO. 16 KEBON BAWANG TANJUNG PRIOK'
+                        : 'JL. BINTARA 9 NO. 158 RT. 001 RW. 005 BINTARA BEKASI BARAT KOTA BEKASI JAWA BARAT 97134',
+                ];
     
-            // dd($response, $output);
-            $hasil = strpos($response, "Proses Berhasil") !== false ? true : false;
-            $flag = 'N';
-            if ($hasil == true) {
-                $flag = 'Y';
+    
+    
+                // Tambahkan elemen utama
+                $xml = new \SimpleXMLElement('<?xml version="1.0" encoding="utf-8"?><DOCUMENT></DOCUMENT>');
+    
+                // Tambahkan elemen utama
+                $xmldata = $xml->addAttribute('xmlns', 'cocokms.xsd');
+                $xmldata = $xml->addChild('COCOKMS');
+                $headerXml = $xmldata->addChild('HEADER');
+                $detailXml = $xmldata->addChild('DETIL');
+                $kmsXml = $detailXml->addChild('KMS');
+                        
+                // Konversi array ke XML
+                $this->arrayToXml($dataHeader, $headerXml);
+                $this->arrayToXml($dataDetil, $kmsXml);
+                        
+                // Tambahkan deklarasi XML secara manual saat menyimpan atau mencetak
+                // $dom = new DOMDocument('1.0', 'UTF-8');
+                // $dom->preserveWhiteSpace = false;
+                // $dom->formatOutput = true;
+                // $dom->loadXML($xml->asXML());
+                        
+                // // Output hasil XML dengan deklarasi yang benar
+                // echo $dom->saveXML();
+                
+                // Dump hasil XML
+                // dd($xml);
+    
+                $output = preg_replace('/\s+/', ' ', $xml->asXML());
+                // dd($output);
+        
+                $datas = [
+                    'Username' => $this->user, 
+                    'Password' => $this->password,
+                    'fStream' => $output,
+                ];
+                $userName = $this->user;
+                $password = $this->password;
+    
+                // dd($datas);
+       
+                \SoapWrapper::service('CoarriCodeco_Kemasan', function ($service) use ($output, $userName, $password) {        
+                    $this->response = $service->call('CoarriCodeco_Kemasan', [
+                        'fstream' => $output,
+                        'Username' => $userName,
+                        'Password' => $password,
+                    ]);      
+                });
+                $response = $this->response;
+        
+                // dd($response, $output);
+                $hasil = strpos($response, "Proses Berhasil") !== false ? true : false;
+                $flag = 'N';
+                if ($hasil == true) {
+                    $flag = 'Y';
+                }
+                
+                $manifest->update([
+                    'coari_cfs_flag' => $flag,
+                    'coari_cfs_response' => $response,
+                    'coari_cfs_at' => Carbon::now(),
+                ]);
+            } catch (\Throwable $th) {
+                Log::channel('cfs')->error('COARI KMS ERROR', [
+                    'manifest_id' => $manifest->id,
+                    'no_hbl' => $manifest->nohbl,
+                    'container' => $manifest->cont->nocontainer ?? null,
+                    'message' => $e->getMessage(),
+                    'file' => $e->getFile(),
+                    'line' => $e->getLine(),
+                    'trace' => $e->getTraceAsString(),
+                    'time' => now()->toDateTimeString(),
+                ]);
+        
+                // Lanjut ke manifest berikutnya
+                continue;
             }
-            
-            $manifest->update([
-                'coari_cfs_flag' => $flag,
-                'coari_cfs_response' => $response,
-                'coari_cfs_at' => Carbon::now(),
-            ]);
         }
 
         return true;

@@ -652,7 +652,7 @@ class DeliveryFCLController extends Controller
         }elseif (in_array($kode, [41, 42])) {
             $pabean = Pabean::where('kd_dok_inout', $kode)->where('no_dok_inout', $request->noDok)->first();
             if ($pabean) {
-                $tglPabean = Crbon::parse($pabean->tgl_dok_inout)->format('Y-m-d');
+                $tglPabean = Carbon::parse($pabean->tgl_dok_inout)->format('Y-m-d');
                 if ($tglPabean != $request->tglDok) {
                     return response()->json([
                         'success' => false,

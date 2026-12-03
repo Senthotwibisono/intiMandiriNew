@@ -3,66 +3,90 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
-use App\Http\Controllers\CFS\PengirimanDataCFSController;
-
-use Auth;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use App\Models\User;
+use App\Http\Controllers\CFS\PengirimanDataCFSController;
+use Throwable;
+
 class CFSPengirimanData extends Command
 {
-    /**
-     * The name and signature of the console command.
-     *
-     * @var string
-     */
     protected $signature = 'functions:cfsScheduler';
 
-    /**
-     * The console command description.
-     *
-     * @var string
-     */
-    protected $description = 'Command description';
+    protected $description = 'Scheduler pengiriman data CFS';
 
-    /**
-     * Execute the console command.
-     */
     public function handle()
     {
-        Auth::login(User::find(1));
+        // Gunakan channel khusus CFS
+        $log = Log::channel('cfs');
 
-        $controller = new PengirimanDataCFSController(); 
-    
-        try {
-            $controller->CoariKMS();
-            $this->info('CoariKms CFS executed successfully.');
-        } catch (\Exception $e) {
-            \Log::error('Error in CoariKms: ' . $e->getMessage());
-        }
-    
-        try {
-            $controller->CodecoKMS();
-            $this->info('CodecoKms CFS executed successfully.');
-        } catch (\Exception $e) {
-            \Log::error('Error in CodecoKms: ' . $e->getMessage());
-        }
-    
-        try {
-            $controller->CoariCont();
-            $this->info('coariCont CFS executed successfully.');
-        } catch (\Exception $e) {
-            \Log::error('Error in coariCont: ' . $e->getMessage());
-        }
-    
-        try {
-            $controller->detilHouseBl();
-            $this->info('detilHouseBl CFS executed successfully.');
-        } catch (\Exception $e) {
-            \Log::error('Error in detilHouseBl: ' . $e->getMessage());
-        }
-    
-        $this->info('All cfsScheduler functions have been CFS executed successfully!');
-        \Log::info('functions:cfsScheduler CFS executed at ' . now());
+        $log->info('========================================');
+        $log->info('CFS Scheduler started', [
+            'time' => now()->toDateTimeString()
+        ]);
 
-        Auth::logout();
+        try {
+            $user = User::find(1);
+
+            if (!$user) {
+                throw new \RuntimeException('User ID 1 tidak ditemukan.');
+            }
+
+            Auth::login($user);
+
+            $controller = new PengirimanDataCFSController();
+
+            $functions = [
+                'CoariKMS',
+                'CodecoKMS',
+                'CoariCont',
+                'detilHouseBl',
+            ];
+
+            foreach ($functions as $function) {
+                try {
+                    $log->info("Starting {$function}");
+
+                    $controller->{$function}();
+
+                    $this->info("{$function} executed successfully.");
+
+                    $log->info("{$function} executed successfully");
+                } catch (Throwable $e) {
+                    $this->error("{$function} failed: " . $e->getMessage());
+
+                    $log->error("Error in {$function}", [
+                        'message' => $e->getMessage(),
+                        'file' => $e->getFile(),
+                        'line' => $e->getLine(),
+                        'trace' => $e->getTraceAsString(),
+                    ]);
+
+                    // Tetap lanjut ke fungsi berikutnya
+                }
+            }
+
+        } catch (Throwable $e) {
+
+            $log->critical('CFS Scheduler fatal error', [
+                'message' => $e->getMessage(),
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+
+            $this->error($e->getMessage());
+
+        } finally {
+            Auth::logout();
+
+            $log->info('CFS Scheduler finished', [
+                'time' => now()->toDateTimeString()
+            ]);
+
+            $log->info('========================================');
+        }
+
+        return Command::SUCCESS;
     }
 }
