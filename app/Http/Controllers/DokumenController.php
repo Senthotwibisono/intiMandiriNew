@@ -40,6 +40,7 @@ use SimpleSoftwareIO\QrCode\Facades\QrCode;
 use Carbon\Carbon;
 use SoapWrapper;
 use DataTables;
+use Illuminate\Support\Facades\DB;
 
 class DokumenController extends Controller
 {
@@ -78,7 +79,7 @@ class DokumenController extends Controller
     {
         $plp = PLP::where('id', $id)->first();
         $detail = PLPdetail::where('plp_id', $id)->get();
-        $data['forwardings'] = Customer::whereNotNull('code')->get();
+        $data['forwardings'] = Customer::whereNotNull('code')->whereNotIn(DB::raw('TRIM(code)'), ['000', '0000', '-'. '--'])->whereRaw("TRIM(code) != ''")->get();
 
         $data['title'] = "Detail Respon PLP " . $plp->no_surat;
         $data['plp'] = $plp;
