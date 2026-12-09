@@ -78,7 +78,7 @@ class DokumenController extends Controller
     {
         $plp = PLP::where('id', $id)->first();
         $detail = PLPdetail::where('plp_id', $id)->get();
-        $data['forwardings'] = Customer::get();
+        $data['forwardings'] = Customer::whereNotNull('code')->get();
 
         $data['title'] = "Detail Respon PLP " . $plp->no_surat;
         $data['plp'] = $plp;
