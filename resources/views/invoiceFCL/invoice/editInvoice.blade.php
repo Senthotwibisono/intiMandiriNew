@@ -243,7 +243,7 @@
                     </thead>
                     <tbody>
                         @foreach($formC as $cont)
-                            <tr class="{{ $cont->cont->flag_sp2 == 'Y' ? 'table-primary' : '' }}">
+                            <tr class="{{ $cont->cont->flag_sp2 == 'Y' ? 'highlight-blue' : '' }}">
                                 <td>{{$cont->cont->nocontainer ?? '-'}}</td>
                                 <td>{{$cont->cont->nobl ?? '-'}}</td>
                                 <td>{{$cont->cont->tgl_bl_awb ?? '-'}}</td>
