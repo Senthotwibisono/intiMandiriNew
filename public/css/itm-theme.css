@@ -20,9 +20,9 @@ body.theme-light {
   --itm-brand-50:  #fbf3f4;
 
   /* arang (hitam logo) */
-  --itm-ink: #24262a;
-  --itm-ink-soft: #4a4e55;
-  --itm-muted: #80858d;
+  --itm-ink: #1a1b1e;
+  --itm-ink-soft: #383b41;
+  --itm-muted: #656a72;
   --itm-charcoal: #1b1c1f;
 
   /* permukaan */
@@ -31,7 +31,7 @@ body.theme-light {
   --itm-surface-2: #faf9f8;
   --itm-border: #ebe6e4;
   --itm-border-strong: #ddd6d3;
-  --itm-table-head: #f7f3f2;
+  --itm-table-head: #f3eeec;
   --itm-row-stripe: #fcfbfa;
   --itm-row-hover: #fbf1f2;
 
@@ -77,9 +77,9 @@ body.theme-dark {
   --itm-brand-100: #3a2226;
   --itm-brand-50:  #2c1e21;
 
-  --itm-ink: #e9e5e3;
-  --itm-ink-soft: #c3bebb;
-  --itm-muted: #8f8a88;
+  --itm-ink: #f3f0ee;
+  --itm-ink-soft: #d6d1ce;
+  --itm-muted: #a39e9b;
   --itm-charcoal: #111214;
 
   --itm-bg: #151618;
@@ -450,7 +450,7 @@ html.itm .itm-table{
   margin-bottom: 0;
   border-collapse: separate !important;
   border-spacing: 0;
-  font-size: .855rem;
+  font-size: .875rem;
   color: var(--itm-ink);
   background: var(--itm-surface);
   border: 1px solid var(--itm-border) !important;
@@ -464,9 +464,9 @@ html.itm #main-content table:not(.table-plain):not(.itm-raw) > thead > tr > td,
 html.itm .modal-body table:not(.table-plain):not(.itm-raw) > thead > tr > th,
 html.itm .itm-table > thead > tr > th{
   background: var(--itm-table-head) !important;
-  color: var(--itm-ink-soft) !important;
-  font-size: .72rem !important;
-  font-weight: 700 !important;
+  color: var(--itm-ink) !important;
+  font-size: .74rem !important;
+  font-weight: 800 !important;
   text-transform: uppercase;
   letter-spacing: .05em;
   white-space: nowrap;
@@ -494,22 +494,62 @@ html.itm .itm-table > tbody > tr > td{
   border-bottom: 1px solid var(--itm-border) !important;
   background-color: transparent;
   color: var(--itm-ink);
+  font-weight: 500;
   box-shadow: none !important;
 }
 html.itm #main-content table:not(.table-plain):not(.itm-raw) > tbody > tr:last-child > td,
 html.itm #main-content table:not(.table-plain):not(.itm-raw) > tbody > tr:last-child > th,
 html.itm .modal-body table:not(.table-plain):not(.itm-raw) > tbody > tr:last-child > td{ border-bottom: 0 !important; }
-html.itm #main-content table:not(.table-plain):not(.itm-raw) > tfoot > tr > *{ background: var(--itm-table-head) !important; font-weight: 700; border-top: 1px solid var(--itm-border) !important; }/* zebra lembut + hover marun tipis — selalu, apa pun class lamanya */
+html.itm #main-content table:not(.table-plain):not(.itm-raw) > tfoot > tr > *{ background: var(--itm-table-head) !important; font-weight: 700; border-top: 1px solid var(--itm-border) !important; }/* zebra lembut + hover marun tipis — HANYA untuk baris tanpa warna status */
 
 
-html.itm #main-content table:not(.table-plain):not(.itm-raw) > tbody > tr:nth-of-type(even) > *,
-html.itm .modal-body table:not(.table-plain):not(.itm-raw) > tbody > tr:nth-of-type(even) > *{ background-color: var(--itm-row-stripe) !important; }
-html.itm #main-content table:not(.table-plain):not(.itm-raw) > tbody > tr:nth-of-type(odd) > *,
-html.itm .modal-body table:not(.table-plain):not(.itm-raw) > tbody > tr:nth-of-type(odd) > *{ background-color: var(--itm-surface) !important; }
-html.itm #main-content table:not(.table-plain):not(.itm-raw) > tbody > tr:hover > *,
-html.itm .modal-body table:not(.table-plain):not(.itm-raw) > tbody > tr:hover > *{ background-color: var(--itm-row-hover) !important; }
+html.itm #main-content table:not(.table-plain):not(.itm-raw) > tbody > tr:not([class*="highlight-"]):not([class*="status-"]):not([class*="table-"]):not([class*="bg-"]):not([style*="background"]):nth-of-type(even) > *,
+html.itm .modal-body table:not(.table-plain):not(.itm-raw) > tbody > tr:not([class*="highlight-"]):not([class*="status-"]):not([class*="table-"]):not([class*="bg-"]):not([style*="background"]):nth-of-type(even) > *{ background-color: var(--itm-row-stripe) !important; }
+html.itm #main-content table:not(.table-plain):not(.itm-raw) > tbody > tr:not([class*="highlight-"]):not([class*="status-"]):not([class*="table-"]):not([class*="bg-"]):not([style*="background"]):nth-of-type(odd) > *,
+html.itm .modal-body table:not(.table-plain):not(.itm-raw) > tbody > tr:not([class*="highlight-"]):not([class*="status-"]):not([class*="table-"]):not([class*="bg-"]):not([style*="background"]):nth-of-type(odd) > *{ background-color: var(--itm-surface) !important; }
+html.itm #main-content table:not(.table-plain):not(.itm-raw) > tbody > tr:not([class*="highlight-"]):not([class*="status-"]):not([class*="table-"]):not([class*="bg-"]):not([style*="background"]):hover > *,
+html.itm .modal-body table:not(.table-plain):not(.itm-raw) > tbody > tr:not([class*="highlight-"]):not([class*="status-"]):not([class*="table-"]):not([class*="bg-"]):not([style*="background"]):hover > *{ background-color: var(--itm-row-hover) !important; }
 html.itm #main-content table:not(.table-plain):not(.itm-raw) > tbody > tr.selected > *,
-html.itm #main-content table:not(.table-plain):not(.itm-raw) > tbody > tr.table-active > *{ background-color: var(--itm-brand-100) !important; box-shadow: inset 0 0 0 9999px transparent !important; color: var(--itm-ink) !important; }/* elemen di dalam sel */
+html.itm #main-content table:not(.table-plain):not(.itm-raw) > tbody > tr.table-active > *{ background-color: var(--itm-brand-100) !important; box-shadow: inset 0 0 0 9999px transparent !important; color: var(--itm-ink) !important; }/* ---------- 12b. Baris berwarna status (createdRow / rowCallback) ----------
+   Warna dipasang di <tr>; sel dibuat transparan supaya warna baris terlihat,
+   dan warna teks mengikuti baris (mis. .text-white). Versi lembut tapi tetap jelas. */
+
+
+html.itm #main-content table > tbody > tr:is([class*="highlight-"], html.itm [class*="status-"], html.itm [class*="bg-"], html.itm [style*="background"]) > *,
+html.itm .modal-body table > tbody > tr:is([class*="highlight-"], html.itm [class*="status-"], html.itm [class*="bg-"], html.itm [style*="background"]) > *{
+  background-color: transparent !important;
+  color: inherit !important;
+}
+html.itm #main-content table > tbody > tr:is([class*="highlight-"], html.itm [class*="status-"]) > *:first-child{ box-shadow: inset 4px 0 0 rgba(0, 0, 0, .18) !important; }
+html.itm #main-content table > tbody > tr:is([class*="highlight-"], html.itm [class*="status-"]):hover > *{ filter: brightness(.96); }
+html.itm #main-content table > tbody > tr:is([class*="highlight-"], html.itm [class*="status-"]) a:not(.btn){ color: inherit !important; text-decoration: underline; }
+
+html.itm #main-content table > tbody > tr.highlight-yellow, html.itm .modal-body table > tbody > tr.highlight-yellow{ background-color: #fbe7a1 !important; color: #5c4300 !important; }
+html.itm #main-content table > tbody > tr.highlight-blue,   html.itm .modal-body table > tbody > tr.highlight-blue{ background-color: #cfe3f7 !important; color: #173f66 !important; }
+html.itm #main-content table > tbody > tr.highlight-green,  html.itm .modal-body table > tbody > tr.highlight-green{ background-color: #c9ecd7 !important; color: #14532d !important; }
+html.itm #main-content table > tbody > tr.highlight-red,    html.itm .modal-body table > tbody > tr.highlight-red{ background-color: #d9474e !important; color: #ffffff !important; }
+html.itm #main-content table > tbody > tr.status-o,         html.itm .modal-body table > tbody > tr.status-o{ background-color: #e8892b !important; color: #ffffff !important; }
+html.itm #main-content table > tbody > tr.status-pkk,       html.itm .modal-body table > tbody > tr.status-pkk{ background-color: #c0343c !important; color: #ffffff !important; }
+html.itm #main-content table > tbody > tr.status-pkb,       html.itm .modal-body table > tbody > tr.status-pkb{ background-color: #3a74c9 !important; color: #ffffff !important; }
+html.itm #main-content table > tbody > tr.status-ready,     html.itm .modal-body table > tbody > tr.status-ready{ background-color: #c9ecd7 !important; color: #14532d !important; }
+html.itm #main-content table > tbody > tr.status-progress,  html.itm .modal-body table > tbody > tr.status-progress{ background-color: #d9dbdf !important; color: #25282d !important; }
+html.itm #main-content table > tbody > tr.status-finish,    html.itm .modal-body table > tbody > tr.status-finish{ background-color: #f6d3d8 !important; color: #6b1a24 !important; }/* .text-white dari script lama tetap dihormati, kecuali di baris kuning (biar terbaca) */
+
+html.itm #main-content table > tbody > tr.highlight-yellow.text-white{ color: #5c4300 !important; }/* badge & tombol di baris gelap tetap kontras */
+
+html.itm #main-content table > tbody > tr:is(.highlight-red, html.itm .status-o, html.itm .status-pkk, html.itm .status-pkb) .badge{ background: rgba(255,255,255,.92) !important; }
+
+html.itm body.theme-dark #main-content table > tbody > tr.highlight-yellow{ background-color: #4a3d14 !important; color: #f7dc8a !important; }
+html.itm body.theme-dark #main-content table > tbody > tr.highlight-blue{ background-color: #1d3550 !important; color: #a9cff3 !important; }
+html.itm body.theme-dark #main-content table > tbody > tr.highlight-green{ background-color: #1b3d2a !important; color: #9fe0bb !important; }
+html.itm body.theme-dark #main-content table > tbody > tr.highlight-red{ background-color: #8e2a30 !important; color: #ffffff !important; }
+html.itm body.theme-dark #main-content table > tbody > tr.status-pkk{ background-color: #8e2a30 !important; color: #ffffff !important; }
+html.itm body.theme-dark #main-content table > tbody > tr.status-o{ background-color: #7a4a17 !important; color: #ffffff !important; }
+html.itm body.theme-dark #main-content table > tbody > tr.status-pkb{ background-color: #23446e !important; color: #ffffff !important; }
+html.itm body.theme-dark #main-content table > tbody > tr.status-ready{ background-color: #1b3d2a !important; color: #9fe0bb !important; }
+html.itm body.theme-dark #main-content table > tbody > tr.status-progress{ background-color: #34373c !important; color: #e2e4e8 !important; }
+html.itm body.theme-dark #main-content table > tbody > tr.status-finish{ background-color: #4a252b !important; color: #f7c3ca !important; }
+html.itm body.theme-dark #main-content table > tbody > tr:is(.status-pkb) .badge{ background: rgba(255,255,255,.92) !important; }/* elemen di dalam sel */
 
 
 html.itm table.dataTable > tbody > tr > td, html.itm table.dataTable > thead > tr > th{ white-space: nowrap; }
