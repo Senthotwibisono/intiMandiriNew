@@ -11,7 +11,7 @@
             <a href="javascript:void(0);" class="btn btn-success" id="createForm"><i class="fa fa-plus"></i></a>
         </div>
         <div class="card-body">
-            <table class="tabelCustom">
+            <table class="table table-hover align-middle tabelCustom">
                 <thead>
                     <tr>
                         <th>No</th>

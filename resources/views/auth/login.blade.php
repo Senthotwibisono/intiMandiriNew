@@ -1,38 +1,34 @@
 @extends('partial.auth.main')
 
 @section('content')
-
-<form method ="POST" action="{{ route('login') }}">
+<form method="POST" action="{{ route('login') }}">
     @csrf
-                <div class="form-group position-relative has-icon-left mb-4">
-                    <input type="text"  class="form-control form-control-xl @error('email') is-invalid @enderror" name="email" value="{{ old('email') }}"  autofocus placeholder="email">
-                    @error('email')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                    <div class="form-control-icon">
-                        <i class="bi bi-person"></i>
-                    </div>
-                </div>
-                <div class="form-group position-relative has-icon-left mb-4">
-                    <input type="password" class="form-control form-control-xl @error('password') is-invalid @enderror"  name="password" required autocomplete="current-password" placeholder="Password">
-                    @error('password')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                    <div class="form-control-icon">
-                        <i class="bi bi-shield-lock"></i>
-                    </div>
-                </div>
-                <div class="form-check form-check-lg d-flex align-items-end">
-                    <input class="form-check-input me-2" type="checkbox" value="" id="flexCheckDefault" name="remember" id="remember" {{ old('remember') ? 'checked' : '' }}>
-                    <label class="form-check-label text-gray-600" for="flexCheckDefault">
-                        Keep me logged in
-                    </label>
-                </div>
-                <button class="btn btn-primary btn-block btn-lg shadow-lg mt-5">Log in</button>
- </form>
 
+    <label for="email" class="form-label">Email</label>
+    <div class="itm-field">
+        <i class="bi bi-envelope"></i>
+        <input id="email" type="text" class="form-control @error('email') is-invalid @enderror"
+               name="email" value="{{ old('email') }}" autofocus placeholder="nama@perusahaan.co.id">
+        @error('email')
+            <span class="invalid-feedback d-block" role="alert"><strong>{{ $message }}</strong></span>
+        @enderror
+    </div>
+
+    <label for="password" class="form-label">Kata sandi</label>
+    <div class="itm-field">
+        <i class="bi bi-shield-lock"></i>
+        <input id="password" type="password" class="form-control @error('password') is-invalid @enderror"
+               name="password" required autocomplete="current-password" placeholder="••••••••">
+        @error('password')
+            <span class="invalid-feedback d-block" role="alert"><strong>{{ $message }}</strong></span>
+        @enderror
+    </div>
+
+    <div class="form-check d-flex align-items-center gap-2 mb-4 ps-0">
+        <input class="form-check-input m-0" type="checkbox" id="remember" name="remember" {{ old('remember') ? 'checked' : '' }}>
+        <label class="form-check-label mb-0" for="remember">Tetap masuk</label>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-lg">Masuk <i class="bi bi-arrow-right ms-1"></i></button>
+</form>
 @endsection

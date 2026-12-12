@@ -10,8 +10,8 @@
         <div class="card">
             <div class="card-content">
                 <div class="card-body">
-                    <div class="table">
-                        <table class="table-hover table-stripped" id="tableContainer">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle" id="tableContainer">
                             <thead class="" style="white-space: nowrap;">
                                 <th class="text-center"></th>
                                 <th class="text-center" style="min-width: 200px;">Action</th>

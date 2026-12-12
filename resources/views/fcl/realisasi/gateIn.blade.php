@@ -5,7 +5,7 @@
     <div class="card">
         <div class="card-body fixed-height-cardBody">
             <br>
-            <table class="tabelCustom table table-bordered table-striped" style="overflow-x:auto;">
+            <table class="table table-hover align-middle tabelCustom">
                 <thead>
                     <tr>
                         <th>Action</th>

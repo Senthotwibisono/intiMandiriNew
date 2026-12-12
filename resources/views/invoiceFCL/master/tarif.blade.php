@@ -19,7 +19,7 @@
                 </div>
                 <div class="card-body">
                     <div class="tabel">
-                        <table class="table table-hover" id="tarifTerminal">
+                        <table class="table table-hover align-middle" id="tarifTerminal">
                             <thead style="white-space: nowrap;">
                                 <tr>
                                     <th>Edit</th>
@@ -420,7 +420,7 @@
                 </div>
                 <div class="card-body">
                     <div class="tabel">
-                        <table class="table table-hover" id="tarifWMS">
+                        <table class="table table-hover align-middle" id="tarifWMS">
                             <thead style="white-space: nowrap;">
                                 <tr>
                                     <th>Edit</th>

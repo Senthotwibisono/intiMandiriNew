@@ -38,8 +38,8 @@
                 </div>
             </div>
             <div class="card-body">
-                <div class="table">
-                    <table class="table table-hover table-stripped" id="tableReport">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle" id="tableReport">
                         <thead style="white-space: nowrap;">
                             <th class="text-center" style="min-width: 150px">Proforma No</th>
                             <th class="text-center" style="min-width: 150px">Invoice No</th>

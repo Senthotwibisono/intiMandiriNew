@@ -5,8 +5,8 @@
 <section>
     <div class="card">
         <div class="card-body">
-           <div class="table table-responsive">
-                <table class="table table-hover table-stripped" id="tableBarcode" style="overflow-x:auto;">
+           <div class="table-responsive">
+                <table class="table table-hover align-middle" id="tableBarcode">
                      <thead>
                          <tr>
                              <th>Print Barcode</th>

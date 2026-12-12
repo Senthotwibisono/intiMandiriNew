@@ -22,8 +22,8 @@
     <div class="card">
         <div class="card-body">
             <br>
-            <div class="table">
-                <table class="table-hover table-stripped" id="tableContainer" style="white-space: nowrap;">  
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" id="tableContainer" style="white-space: nowrap;">  
                     <thead>
                         <tr>
                             <th class="text-center">Edit</th>

@@ -1,8 +1,4 @@
-<div class="footer clearfix mb-0 text-muted">
-    <div class="float-start">
-        <p>2024 &copy; Inti Mandiri</p>
-    </div>
-    <div class="float-end">
-        <p>Managed by <a href="https://www.iconline.co.id/">Inti Mandiri</a></p>
-    </div>
+<div class="itm-footer">
+    <p>&copy; {{ date('Y') }} PT Inti Mandiri Utama Trans &middot; Container Yard, Warehousing, Transportation</p>
+    <p>Managed by <a href="https://www.iconline.co.id/" target="_blank" rel="noopener">Inti Mandiri</a></p>
 </div>

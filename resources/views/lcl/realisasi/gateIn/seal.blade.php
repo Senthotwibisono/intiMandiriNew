@@ -23,8 +23,8 @@
     <div class="card">
         <div class="card-body">
             <br>
-            <div class="table">
-                <table class="table-fixed table-bordered table-striped" id="tableGateIn">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle table-fixed" id="tableGateIn">
                     <thead>
                         <tr>
                             <th>Edit</th>

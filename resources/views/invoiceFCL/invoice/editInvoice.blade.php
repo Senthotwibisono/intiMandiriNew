@@ -224,8 +224,8 @@
     </div>
     <div class="card">
         <div class="card-body">
-            <div class="table">
-                <table class="tabelCustom table-responsive" style="white-space: nowrap;">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle tabelCustom" style="white-space: nowrap;">
                     <thead>
                         <tr>
                             <th>No Container</th>

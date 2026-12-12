@@ -39,8 +39,8 @@
             </div>
         </div> -->
         <div class="card-body">
-            <div class="table">
-                <table class="table-hover table-stripped" id="tableBehandle">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" id="tableBehandle">
                     <thead style="white-space: nowrap;">
                         <tr>
                             <th style="min-width: 150px;" class="text-center">Action</th>

@@ -229,7 +229,7 @@
             <h4><strong>Container Job</strong></h4>
         </div>
         <div class="card-body fixed-header-card">
-            <table class="tabelCustom">
+            <table class="table table-hover align-middle tabelCustom">
                 <thead>
                     <tr>
                         <th>Action</th>
@@ -286,7 +286,7 @@
             <h4><strong>Manifest Job</strong></h4>
         </div>
         <div class="card-body fixed-header-card">
-            <table class="tabelCustom table-responsive">
+            <table class="table table-hover align-middle tabelCustom">
                 <thead>
                     <tr>
                         <!-- <th class="text-center">Action</th> -->

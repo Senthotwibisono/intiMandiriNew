@@ -21,8 +21,8 @@
                 </div>
             </div>
             <br>
-            <div class="table">
-                <table class="table-hover table-striped" id="tablePabean">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" id="tablePabean">
                     <thead>
                         <tr>
                             <th>Action</th>
@@ -172,8 +172,8 @@
                 <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close"> <i data-feather="x"></i></button>
             </div>
             <div class="modal-body">
-                <div class="table">
-                    <table id="containerTable" class="table table-striped table-bordered">
+                <div class="table-responsive">
+                    <table id="containerTable" class="table table-hover align-middle">
                         <thead>
                             <tr>
                                 <th>No Kontainer</th>

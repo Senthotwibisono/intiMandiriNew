@@ -14,8 +14,8 @@
     <div class="card">
         <div class="card-body">
             <br>
-            <div class="table table-fixed">
-                <table class="table table-hover table-stripped" id="tableGateIn">
+            <div class="table-responsive table-fixed">
+                <table class="table table-hover align-middle" id="tableGateIn">
                     <thead>
                         <tr>
                             <th class="text-center">Edit</th>

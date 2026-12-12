@@ -23,8 +23,8 @@
                 </div>
                 <div class="card-body">
                     <h4>Last Activity</h4>
-                    <div class="table table-responsive" style="overflow-x:auto;">
-                        <table class="table table-hover table-stripped" id="tableListManifest">
+                    <div class="table-responsive" style="overflow-x:auto;">
+                        <table class="table table-hover align-middle" id="tableListManifest">
                             <thead>
                                 <tr>
                                     <th class="text-center">Action</th>

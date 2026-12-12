@@ -8,7 +8,7 @@
     <div class="card-body">
         <form action="/user/permission-post/{{$users->id}}" method="post">
             @csrf
-            <table class="table table-bordered">
+            <table class="table table-hover align-middle">
                 <thead>
                     <tr>
                         <th><input type="checkbox" id="select_all"></th>

@@ -64,8 +64,8 @@
 <section>
     <div class="card">
         <div class="card-body">
-            <div class="table">
-                <table class="table-hover" id="dataReportCont">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" id="dataReportCont">
                     <thead style="white-space: nowrap;">
                         <tr>
                             <th class="text-center">Action</th>

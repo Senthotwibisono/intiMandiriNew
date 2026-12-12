@@ -23,8 +23,8 @@
                 </div>
                 <div class="card-body">
                     <h4>Last Activity</h4>
-                    <div class="table table-responsive">
-                        <table class="table table-hover table-stripped" id="tableListManifest" style="white-space:nowrap;">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle" id="tableListManifest" style="white-space:nowrap;">
                             <thead>
                                 <tr>
                                     <th class="text-center">Action</th>

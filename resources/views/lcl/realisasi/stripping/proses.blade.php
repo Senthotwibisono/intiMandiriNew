@@ -99,8 +99,8 @@
             </div>
         </div> -->
         <div class="card-body">
-            <div class="table">
-                <table class="table-fixed table-bordered table-hover table-striped" id="tableDetil">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle table-fixed" id="tableDetil">
                     <thead>
                         <tr>
                             <th class="text-center">Action</th>

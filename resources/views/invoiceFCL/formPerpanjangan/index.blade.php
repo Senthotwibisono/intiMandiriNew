@@ -9,8 +9,8 @@
                 </div>
             </div>
             <div class="card-body">
-                <div class="table">
-                    <table class="table-hover" id="tableForm">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle" id="tableForm">
                         <thead>
                             <tr>
                                 <th>No Bl AWB</th>

@@ -11,8 +11,8 @@
                 </div>
             </div>
             <br>
-            <div class="table">
-                <table class="table table-hover table-striped" id="tableJob">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" id="tableJob">
                     <thead style="white-space: nowrap;">
                         <tr>
                             <th>Action</th>

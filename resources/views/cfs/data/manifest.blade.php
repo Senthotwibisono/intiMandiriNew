@@ -11,8 +11,8 @@
         <div class="card">
             <div class="card-content">
                 <div class="card-body">
-                    <div class="table">
-                        <table class="table-hover table-stripped" id="tableManifest">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle" id="tableManifest">
                             <thead style="white-space: nowrap;">
                                 <tr>
                                     <th class="text-center" style="min-width: 50px;" rowspan="2">-</th>

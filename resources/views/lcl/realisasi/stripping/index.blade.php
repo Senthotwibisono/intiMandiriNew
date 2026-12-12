@@ -13,8 +13,8 @@
 <section>
     <div class="card">
         <div class="card-body d-flex align-items-center">
-            <div class="table table-fixed">
-                <table class="table-fixed" id="tableCont">
+            <div class="table-responsive table-fixed">
+                <table class="table table-hover align-middle table-fixed" id="tableCont">
                     <thead>
                         <tr>
                             <th class="text-center">Action</th>

@@ -178,8 +178,8 @@
             </form>
         </div>
         <div class="card-body">
-            <div class="table">
-                <table class="table-stripped table-hover" id="tableBehandle">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" id="tableBehandle">
                     <thead>
                         <tr>
                             <th>Action</th>

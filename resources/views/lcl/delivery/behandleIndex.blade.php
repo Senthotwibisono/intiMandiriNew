@@ -31,7 +31,7 @@
             </div>
         </div> -->
         <div class="card-body">
-            <div class="table">
+            <div class="table-responsive">
                 <div class="mb-3">
                     <label for="statusFilter" class="form-label">Filter by Status Behandle:</label>
                     <select id="filterBehandle" class="form-select">
@@ -42,7 +42,7 @@
                         <option value="finish">Finish</option>
                     </select>
                 </div>
-                <table class="table-hover" id="tableBehandle">
+                <table class="table table-hover align-middle" id="tableBehandle">
                     <thead>
                         <tr>
                             <th class="text-center">Edit</th>

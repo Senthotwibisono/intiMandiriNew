@@ -10,7 +10,7 @@
                 </div>
         </div>
         <div class="card-boody">
-            <table class="table-hover table-border" id="tableYor">
+            <table class="table table-hover align-middle" id="tableYor">
                 <thead>
                     <tr>
                         <th>Code</th>

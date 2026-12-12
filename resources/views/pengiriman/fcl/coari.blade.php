@@ -13,8 +13,8 @@
             </div>
         </div>
         <div class="card-body">
-            <div class="table">
-                <table class="table-hover text-center" id="dataCoariCont">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle text-center" id="dataCoariCont">
                     <thead style="white-space: nowrap; text-align: center; vertical-align: middle;">
                         <tr>
                             <th class="text-center" style="min-width: 100px">Action</th>

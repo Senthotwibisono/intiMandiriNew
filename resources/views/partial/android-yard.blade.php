@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id" class="itm">
 
 <head>
     @include('partial.head')

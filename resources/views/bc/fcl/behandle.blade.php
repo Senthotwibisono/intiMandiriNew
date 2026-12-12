@@ -231,7 +231,7 @@
 
             <div class="card-body">
                 <div class="table-responsive">
-                    <table class="table table-bordered table-striped table-hover align-middle w-100" id="tableBehandle">
+                    <table class="table table-hover align-middle w-100" id="tableBehandle">
                         <thead>
                             <tr>
                                 <th>Photo</th>

@@ -74,8 +74,8 @@
                                 <header>{{ $title }}</header>
                             </div>
                             <div class="card-body">
-                                <div class="table">
-                                    <table>
+                                <div class="table-responsive">
+                                    <table class="table table-hover align-middle">
                                         <tbody>
                                             @foreach($photos as $photo)
                                                 @if($photo->action == $action)

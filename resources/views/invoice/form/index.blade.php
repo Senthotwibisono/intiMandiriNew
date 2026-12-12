@@ -11,8 +11,8 @@
             <a href="javascript:void(0);" class="btn btn-success" id="createForm"><i class="fa fa-plus"></i></a>
         </div>
         <div class="card-body">
-            <div class="table">
-                <table class="table-hover table-striped" id="tableForm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" id="tableForm">
                     <thead>
                         <tr>
                             <th>No HBL</th>

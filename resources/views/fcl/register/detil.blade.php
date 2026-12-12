@@ -246,7 +246,7 @@
             <h4><strong>Container Job</strong></h4>
         </div>
         <div class="card-body fixed-header-card">
-            <table class="table table-hover" id="tableContainer">
+            <table class="table table-hover align-middle" id="tableContainer">
                 <thead>
                     <tr>
                         <th>Edit</th>

@@ -25,7 +25,7 @@
     <div class="card">
         <div class="card-body">
             <br>
-            <table class="table table-hover table-stripped" id="tableContainer" style="white-space: nowrap;">
+            <table class="table table-hover align-middle" id="tableContainer" style="white-space: nowrap;">
                 <thead>
                     <tr>
                         <th>Hold</th>

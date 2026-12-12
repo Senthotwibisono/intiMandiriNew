@@ -13,8 +13,8 @@
                 </div>
             </div>
             <div class="card-body">
-                <div class="table">
-                    <table class="table-hover table-stripped" id="tableDriver">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle" id="tableDriver">
                         <thead class="text-center">
                             <tr>
                                 <th>Dirver Name</th>

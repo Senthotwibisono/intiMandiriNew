@@ -59,8 +59,8 @@
                     <h4>Pemasukan</h4>
                 </div>
                 <div class="card-body">
-                    <div class="table">
-                        <table class="table-hover" id="dataReportContMasuk" style="white-space: nowrap;">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle" id="dataReportContMasuk" style="white-space: nowrap;">
                             <thead>
                                 <tr>
                                     <th class="text-center">Action</th>
@@ -96,8 +96,8 @@
                 </div>
                 <hr>
                 <div class="card-body h-100 justify-content-center align-items-center mt-0">
-                    <div class="table">
-                        <table class=" table-striiped">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
                             <thead>
                                 <tr>
                                     <th>Jumlah</th>
@@ -128,8 +128,8 @@
                     <h4>Pengeluaran</h4>
                 </div>
                 <div class="card-body">
-                    <div class="table">
-                        <table class="table-hover" id="dataReportContKeluar" style="white-space: nowrap;">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle" id="dataReportContKeluar" style="white-space: nowrap;">
                             <thead>
                                 <tr>
                                     <th class="text-center">Action</th>
@@ -165,8 +165,8 @@
                 </div>
                 <hr>
                 <div class="card-body h-100 justify-content-center align-items-center mt-0">
-                    <div class="table">
-                        <table class=" table-striiped">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
                             <thead>
                                 <tr>
                                     <th>Jumlah</th>
@@ -197,8 +197,8 @@
             <h4>Report Total</h4>
         </div>
         <div class="card-body">
-            <div class="table">
-                <table class=" table-striped table-bordered">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
                     <thead>
                         <tr>
                             <th class="text-center" rowspan="2">Keterangan</th>
@@ -302,8 +302,8 @@
                         <h4>Stock Lapangan</h4>
                     </div>
                     <div class="card-body">
-                        <div class="table">
-                            <table class="table-hover" id="dataReportContAkhir" style="white-space: nowrap;">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle" id="dataReportContAkhir" style="white-space: nowrap;">
                                 <thead>
                                     <tr>
                                         <th class="text-center">Action</th>

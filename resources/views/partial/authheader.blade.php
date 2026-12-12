@@ -1,51 +1,48 @@
-<nav class="navbar navbar-expand navbar-light navbar-top">
-    <div class="container-fluid">
-        <a href="#" class="burger-btn d-block"><i class="bi bi-justify fs-3"></i></a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation"> <span class="navbar-toggler-icon"></span> </button>
-        <div class="collapse navbar-collapse" id="navbarSupportedContent">
-            <ul class="navbar-nav ms-auto mb-lg-0">
-                
-            </ul>
+@php
+    $__user = Auth::user();
+    $__initials = $__user ? collect(explode(' ', trim($__user->name)))->filter()->take(2)->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->implode('') : '?';
+@endphp
+<nav class="navbar navbar-expand navbar-light navbar-top itm-topbar">
+    <div class="container-fluid px-0">
+        <a href="#" class="burger-btn d-flex" aria-label="Buka/tutup menu"><i class="bi bi-justify fs-4"></i></a>
+        <span class="itm-topbar-title d-none d-md-inline">{{ $title ?? '' }}</span>
+
+        <div class="ms-auto d-flex align-items-center">
+            <span class="itm-date-chip"><i class="bi bi-calendar3"></i><span id="itm-today">{{ now()->format('d M Y') }}</span></span>
+
+            @if ($__user)
             <div class="dropdown">
-                <a href="#" data-bs-toggle="dropdown" aria-expanded="false">
-                    <div class="user-menu d-flex">
-                        <div class="user-name text-end me-3">
-                            <h6 class="mb-0 text-gray-600">{{ Auth::user()->name }}</h6>
-                            <p class="mb-0 text-sm text-gray-600">{{ Auth::user()->email }}</p>
-                        </div>
-                        <div class="user-img d-flex align-items-center">                                            
-                            @if (Auth::user()->profile)
-                            <div class="round-image-3">
-                                <img class="w-100 active" src="{{ asset('storage/profil/' . Auth::user()->profile) }}" data-bs-target="#Gallerycarousel" data-bs-slide-to="0">
-                            <div class="avatar avatar-md">
-                            @else
-                            <div class="avatar avatar-md">
-                                <img class="w-100 active" src="{{ asset('dist/assets/images/faces/1.jpg') }}" data-bs-target="#Gallerycarousel" data-bs-slide-to="0">
-                            </div>
-                             @endif
-                        </div>
+                <a href="#" class="itm-user" data-bs-toggle="dropdown" aria-expanded="false">
+                    <div class="itm-user-text text-end">
+                        <div class="itm-user-name">{{ $__user->name }}</div>
+                        <div class="itm-user-mail">{{ $__user->email }}</div>
                     </div>
+                    <span class="itm-avatar">
+                        @if ($__user->profile)
+                            <img src="{{ asset('storage/profil/' . $__user->profile) }}" alt="{{ $__user->name }}">
+                        @else
+                            {{ $__initials }}
+                        @endif
+                    </span>
                 </a>
-                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton" style="min-width: 11rem;">
+                <ul class="dropdown-menu dropdown-menu-end" style="min-width: 13rem;">
+                    <li><h6 class="dropdown-header">Halo, {{ \Illuminate\Support\Str::words($__user->name, 2, '') }}</h6></li>
                     <li>
-                        <h6 class="dropdown-header">Hello {{ Auth::user()->name }}</h6>
+                        <a class="dropdown-item" href="{{ route('user.profile.index') }}"><i class="bi bi-person me-2"></i> Profil Saya</a>
                     </li>
+                    <li><hr class="dropdown-divider"></li>
                     <li>
-                        <a class="dropdown-item" href="{{ route('user.profile.index')}}"><i class="icon-mid bi bi-person me-2"></i> My Profile</a>
-                    </li>
-                    <li>
-                        <hr class="dropdown-divider">
-                    </li>
-                    <li>
-                        <a class="dropdown-item" href="{{ route('logout') }}" onclick="event.preventDefault();document.getElementById('logout-form').submit();"><i class="icon-mid bi bi-box-arrow-left me-2"></i> 
-                        {{ __('Logout') }}
+                        <a class="dropdown-item text-danger" href="{{ route('logout') }}"
+                           onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                            <i class="bi bi-box-arrow-left me-2"></i> {{ __('Logout') }}
                         </a>
-                        <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
+                        <form id="logout-form" action="{{ route('logout') }}" method="POST" class="d-none">
                             @csrf
                         </form>
                     </li>
                 </ul>
             </div>
+            @endif
         </div>
     </div>
 </nav>

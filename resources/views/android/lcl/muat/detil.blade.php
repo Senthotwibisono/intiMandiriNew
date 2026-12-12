@@ -92,8 +92,8 @@
             </div>
             @endif
             @if($manifest->mulai_muat != null)
-            <div class="table">
-                <table class="table-responsive table-hover" style="margin: auto;">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" style="margin: auto;">
                     <thead>
                         <tr>
                             <th class="text-center">Jumlah Barang</th>

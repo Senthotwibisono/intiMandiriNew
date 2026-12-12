@@ -12,8 +12,8 @@
                 </div>
             </div> -->
             <br>
-            <div class="table table-fixed">
-                <table class="table table-hover table-stripped" id="tableManifest">
+            <div class="table-responsive table-fixed">
+                <table class="table table-hover align-middle" id="tableManifest">
                     <thead style="white-space: nowrap;">
                         <tr>
                             <th class="text-center" style="min-width: 100px;">Action</th>

@@ -10,7 +10,7 @@
                 </div>
             </div>
             <br>
-            <table class="tabelCustom table table-bordered table-striped">
+            <table class="table table-hover align-middle tabelCustom">
                 <thead>
                     <tr>
                         <th>Tipe</th>

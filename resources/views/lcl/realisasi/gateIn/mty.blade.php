@@ -11,8 +11,8 @@
     <div class="card">
         <div class="card-body fixed-height-cardBody">
             <br>
-            <div class="table"></div>
-            <table class="table-hover" id="tableDetil">
+            <div class="table-responsive"></div>
+            <table class="table table-hover align-middle" id="tableDetil">
                 <thead>
                     <tr>
                         <th>Action</th>

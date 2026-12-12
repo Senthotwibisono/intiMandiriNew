@@ -2,8 +2,8 @@
 
 @section('content')
 <h1>Data Container</h1>
-<div class="table">
-    <table class="tabelCustom table-hover">
+<div class="table-responsive">
+    <table class="table table-hover align-middle tabelCustom">
         <thead>
             <tr>
                 <th>car</th>
@@ -26,8 +26,8 @@
 </div>
 
 Data Manifestes
-<div class="table">
-    <table class="tabelCustom table-hover">
+<div class="table-responsive">
+    <table class="table table-hover align-middle tabelCustom">
         <thead>
             <tr>
                 <th>car</th>

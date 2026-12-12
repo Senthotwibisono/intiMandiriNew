@@ -71,9 +71,9 @@
                 label: 'Kapasitas',
                 data: [{{ $belumMasuk ?? 0 }}, {{ $storage ?? 0 }}, {{ $exdepo ?? 0 }}], // Menghindari error jika variabel kosong
                 backgroundColor: [
-                    'rgb(6, 224, 224)',   // Warna 'Lunas'
-                    'rgb(255, 255, 99)',  // Warna 'Belum Bayar'
-                    'rgb(255, 98, 98)'    // Warna 'Cancel'
+                    '#94101d',   // Warna 'Lunas'
+                    '#e8b45a',  // Warna 'Belum Bayar'
+                    '#8a8f98'    // Warna 'Cancel'
                 ],
                 borderWidth: 1
             }]

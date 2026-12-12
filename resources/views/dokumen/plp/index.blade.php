@@ -15,8 +15,8 @@
                 </div>
             </div>
             <br>
-            <div class="table table-responsive">
-                <table class="table table-hover" id="tablePLP">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" id="tablePLP">
                     <thead>
                         <tr>
                             <th>No PLP</th>

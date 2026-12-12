@@ -129,8 +129,8 @@
             </div>
         </div>
         <div class="card-body">
-            <div class="table">
-                <table class="table-hover table-stripped" id="tableDetil">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" id="tableDetil">
                     <thead style="white-space: nowrap;">
                         <tr>
                             <th class="text-center" style="min-width: 100px">Edit</th>

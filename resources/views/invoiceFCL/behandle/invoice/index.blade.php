@@ -9,8 +9,8 @@
 <body>
     <div class="card">
         <div class="card-body">
-            <div class="table">
-                <table class="table-hover" id="tableInvoice" style="white-space: nowrap;">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" id="tableInvoice" style="white-space: nowrap;">
                     <thead>
                         <tr>
                             <th>Proforma No</th>

@@ -208,8 +208,8 @@
                                 @endphp
                                 @if($jumlahCont > 0)
 
-                                <div class="table text-center">
-                                    <table class="table-hover table-stripped table-bordered mx-auto">
+                                <div class="table-responsive text-center">
+                                    <table class="table table-hover align-middle">
                                         <thead>
                                             <tr>
                                                 <th>Kegiatan</th>
@@ -384,8 +384,8 @@
                                     $jumlahCont = $containerInvoice->where('size', $sz)->where('ctr_type', $tp)->count();
                                 @endphp
                                 @if($jumlahCont > 0)
-                                <div class="table text-center">
-                                    <table class="table-hover table-stripped table-bordered mx-auto">
+                                <div class="table-responsive text-center">
+                                    <table class="table table-hover align-middle">
                                         <thead>
                                             <tr>
                                                 <th>Kegiatan</th>

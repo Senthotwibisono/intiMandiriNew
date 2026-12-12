@@ -1,6 +1,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="csrf-token" content="{{ csrf_token() }}">
+<meta name="theme-color" content="#94101d">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 
 @if (isset($title))
 <title>{{ $title }}</title>
@@ -116,6 +119,7 @@
         display: none; /* Sembunyikan canvas dari tampilan */
     }
 </style>
+<link rel="stylesheet" href="{{ asset('css/itm-theme.css') }}?v=1.0">
 @if(View::hasSection('custom_styles'))
 @yield('custom_styles')
 @endif

@@ -17,8 +17,8 @@
                             Log Manifest
                         </div>
                      </div>
-                    <div class="table">
-                        <table class="table table-hover table-stripped" id="tableLog" style="white-space: nowrap;">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle" id="tableLog" style="white-space: nowrap;">
                             <thead>
                                 <tr>
                                     <th>NO HBL</th>
@@ -41,8 +41,8 @@
                             Log FCL
                         </div>
                      </div>
-                    <div class="table">
-                        <table class="table table-hover table-stripped" id="tableLogFCL" style="white-space: nowrap;">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle" id="tableLogFCL" style="white-space: nowrap;">
                             <thead>
                                 <tr>
                                     <th>NO BL</th>

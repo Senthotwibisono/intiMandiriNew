@@ -79,7 +79,7 @@
 <section>
     <div class="card">
         <div class="card-body justify-content-center">
-            <table class="tabelCustom">
+            <table class="table table-hover align-middle tabelCustom">
                 <thead>
                     <tr>
                         <th>Kode Tarif</th>

@@ -33,7 +33,7 @@
         </div> -->
         <div class="card-body">
             <div style="overflow-x:auto;">
-                <table class="tabelCustom">
+                <table class="table table-hover align-middle tabelCustom">
                     <thead>
                         <tr>
                             <th class="text-center">Action</th>

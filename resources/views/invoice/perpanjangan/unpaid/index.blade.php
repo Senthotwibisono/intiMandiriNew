@@ -8,7 +8,7 @@
 <section>
     <div class="card">
         <div class="card-body">
-            <table class="tabelCustom">
+            <table class="table table-hover align-middle tabelCustom">
                 <thead>
                     <tr>
                         <th class="text-center">Order No</th>

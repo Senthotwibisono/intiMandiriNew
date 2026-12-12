@@ -16,8 +16,8 @@
             </div>
             <br>
             <div style="overflow-x:auto;">
-                <div class="table table-responsive">
-                    <table class="table table-bordered table-striped" id="tableSPJM">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle" id="tableSPJM">
                         <thead>
                             <tr>
                                 <!-- <th>Action</th> -->

@@ -76,8 +76,8 @@
 <section>
     <div class="card">
         <div class="card-body">
-            <div class="table">
-                <table class="table-hover" id="tableManifest">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" id="tableManifest">
                     <thead style="white-space: nowrap;">
                         <tr>
                             <th class="text-center" style="min-width: 100px;">Action</th>

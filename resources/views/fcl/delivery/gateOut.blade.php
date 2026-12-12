@@ -23,8 +23,8 @@
     <div class="card">
         <div class="card-body">
             <br>
-            <div class="table">
-                <table class="table-hover table-stripped" id="tableGateOut">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" id="tableGateOut">
                     <thead style="white-space: nowrap;">
                         <tr>
                             <th>Edit</th>

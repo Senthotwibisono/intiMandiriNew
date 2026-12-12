@@ -16,7 +16,7 @@
     <div class="card">
         <div class="card-body d-flex align-items-center">
             <div class="table-responsive">
-                <table class="tabelCustom table-responsive">
+                <table class="table table-hover align-middle tabelCustom">
                     <thead>
                         <tr>
                             <th class="text-center">Order No</th>

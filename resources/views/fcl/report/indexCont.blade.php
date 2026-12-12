@@ -80,8 +80,8 @@
 <section>
     <div class="card">
         <div class="card-body">
-            <div class="table">
-                <table class="table-hover table-header" id="dataReportCont" style="white-space: nowrap;">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" id="dataReportCont" style="white-space: nowrap;">
                     <thead>
                         <tr>
                             <th class="text-center">Action</th>

@@ -13,7 +13,7 @@
                 </div>
             </div>
             <br>
-            <table class="table table-bordered table-striped" id="tableDetil">
+            <table class="table table-hover align-middle" id="tableDetil">
                 <thead>
                     <tr>
                         <th>Name</th>

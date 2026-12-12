@@ -15,8 +15,8 @@
 <section>
     <div class="card">
         <div class="card-body d-flex align-items-center">
-            <div class="table">
-                <table class="table table-hover" id="tablePaidInvoice">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" id="tablePaidInvoice">
                     <thead style="white-space: nowrap;">
                         <tr>
                             <th class="text-center">Order No</th>

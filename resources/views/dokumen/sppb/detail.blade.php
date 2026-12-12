@@ -140,7 +140,7 @@
             <strong>List Container</strong>
         </div>
         <div class="card-body">
-            <table class="tabelCustom table table-bordered table-striped">
+            <table class="table table-hover align-middle tabelCustom">
                 <thead>
                     <tr>
                         <th>CAR</th>
@@ -170,7 +170,7 @@
             <strong>List KMS</strong>
         </div>
         <div class="card-body">
-            <table class="tabelCustom table table-bordered table-striped">
+            <table class="table table-hover align-middle tabelCustom">
                 <thead>
                     <tr>
                         <th>CAR</th>

@@ -11,7 +11,7 @@
     <div class="card">
         <div class="card-body">
             <br>
-            <!-- <table class="tabelCustom" style="overflow-x:auto;">
+            <!-- <table class="table table-hover align-middle tabelCustom">
                 <thead>
                     <tr>
                         <th>Action</th>
@@ -30,7 +30,7 @@
                     </tbody>
                 </thead>
             </table> -->
-            <table id="tableContainer" class="" style="width:100%;">
+            <table id="tableContainer" class="table table-hover align-middle" style="width:100%;">
                 <thead>
                     <tr>
                         <th>Action</th>

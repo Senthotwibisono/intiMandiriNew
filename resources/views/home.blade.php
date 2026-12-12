@@ -202,8 +202,8 @@
                 </div>
                 <div class="card-body">
                     <p>{{$now}}</p>
-                    <div class="table">
-                        <table class="table-responsive table-stripped">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle">
                             <thead>
                                 <tr>
                                     <th></th>
