@@ -56,6 +56,20 @@ class TrackingBc extends Command
         }
 
         try {
+            $controller->coariKms();
+            $this->info('Coari executed successfully.');
+        } catch (\Exception $e) {
+            \Log::error('Error in send Kms: ' . $e->getMessage());
+        }
+
+        try {
+            $controller->codecoKms();
+            $this->info('Codeco executed successfully.');
+        } catch (\Exception $e) {
+            \Log::error('Error in sendKms: ' . $e->getMessage());
+        }
+
+        try {
             $controller->sppbGet();
             $this->info('SPPB executed successfully.');
         } catch (\Exception $e) {

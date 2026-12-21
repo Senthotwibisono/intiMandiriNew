@@ -339,6 +339,13 @@ class Manifest extends Model
         'codeco_cesa_flag',
         'codeco_cesa_time',
         'codeco_cesa_status',
+
+        'coarri_cesa_flag',
+        'coarri_cesa_time',
+        'coarri_cesa_status',
+        'codeco_cesa_flag',
+        'codeco_cesa_time',
+        'codeco_cesa_status',
         
     ];
 
