@@ -2867,7 +2867,7 @@ class BackController extends Controller
                     ? substr($container->job->noplp, 0, 10)
                     : null,
                 "noBlAwb" => $container->nobl ?? null,
-                "kodeKantor" => $container->job->dokplp->kd_kantor ?? null,
+                "kodeKantor" => $container->job->dokplp->kd_kantor ?? '040300',
                 "nomorKontainer" => $container->nocontainer,
                 "idConsignee" => $container->cust_id ?? '-',
                 "jenisKontainer" => 'FCL',
@@ -3021,7 +3021,7 @@ class BackController extends Controller
                     ? substr($container->job->noplp, 0, 10)
                     : null,
                 "noBlAwb" => $container->nobl ?? null,
-                "kodeKantor" => $container->job->dokplp->kd_kantor ?? null,
+                "kodeKantor" => $container->job->dokplp->kd_kantor ?? '040300',
                 "nomorKontainer" => $container->nocontainer,
                 "idConsignee" => $container->cust_id ?? '-',
                 "jenisKontainer" => 'LCL',
@@ -3184,7 +3184,7 @@ class BackController extends Controller
                 "pelabuhanMuat" => $container->job->muat->kode ?? null,
                 "nomorDaftarPabean" => $container->job->noplp ?? null,
                 "noBlAwb" => $container->nobl ?? null,
-                "kodeKantor" => $container->job->dokplp->kd_kantor ?? null,
+                "kodeKantor" => $container->job->dokplp->kd_kantor ?? '040300',
                 "nomorKontainer" => $container->nocontainer,
                 "idConsignee" => $container->cust_id ?? '-',
                 "jenisKontainer" => 'FCL',
@@ -3345,7 +3345,7 @@ class BackController extends Controller
                     ? substr($container->job->noplp, 0, 10)
                     : null,
                 "noBlAwb" => $container->nobl ?? null,
-                "kodeKantor" => $container->job->dokplp->kd_kantor ?? null,
+                "kodeKantor" => $container->job->dokplp->kd_kantor ?? '040300',
                 "nomorKontainer" => $container->nocontainer,
                 "idConsignee" => $container->cust_id ?? '-',
                 "jenisKontainer" => 'LCL',
