@@ -328,7 +328,7 @@ $(function () {
     /* ---------- panel detail ---------- */
     function isiPanel(r) {
         const k = kunci(r), kirim = sedang.has(k), gagal = r.status === 'failed' || r.status === 'stuck';
-        const info = [['Container', r.nocontainer + (r.size ? ` (${r.size}')` : '')], ['Jenis', r.src === 'kms' ? 'Manifest LCL' : r.src.toUpperCase()], [r.src === 'kms' ? 'No HBL' : 'No BL', r.nobl], ['No MBL', r.nombl],
+        const info = [['Container', (r.nocontainer || '-') + (r.size ? ` (${r.size}')` : '')], ['Jenis', r.src === 'kms' ? 'Manifest LCL' : r.src.toUpperCase()], [r.src === 'kms' ? 'No HBL' : 'No BL', r.nobl], ['No MBL', r.nombl],
             ['Job Order', r.nojob], ['No SPK', r.nospk], ['No PLP', r.noplp], ['Consignee', r.consignee], [TGL[S.proses], r.tgl], ['Waktu kirim', r.waktu]].filter(x => x[1]);
         const err = String(r.pesan || '').split('\n').filter(Boolean).map(b => {
             const m = b.match(/^(HEADER|CONTAINER|DETIL): (.*?) = (.*)$/);

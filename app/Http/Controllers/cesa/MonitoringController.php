@@ -254,8 +254,13 @@ class MonitoringController extends Controller
                 $q->leftJoin('customer as c', 'c.id', '=', "$t." . ($kms ? 'customer_id' : 'cust_id'));
             }
 
+            if ($kms) {
+                $q->leftJoin('tcontainer as k', 'k.id', '=', "$t.container_id");
+            }
+
             $q->selectRaw(implode(', ', [
-                "'$s' as src", "$t.id as id", "$t.nocontainer as nocontainer",
+                "'$s' as src", "$t.id as id",
+                $kms ? "COALESCE(NULLIF($t.nocontainer, ''), k.nocontainer) as nocontainer" : "$t.nocontainer as nocontainer",
                 $kms ? 'NULL as size' : "$t.size as size",
                 $kms ? "$t.nohbl as nobl" : "$t.nobl as nobl",
                 "$t.{$p['tgl']} as tgl", "$t.{$p['jam']} as jam",

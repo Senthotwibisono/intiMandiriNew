@@ -3424,134 +3424,192 @@ class BackController extends Controller
     }
 
     public function coariKms(?array $only = null)
-{
-    $startDate = '2025-07-01';
-    $manifestes = $this->antrianCesa(
-        Manifest::with(['job'])->whereNotNull('tglstripping'),
-        fn ($q) => $q->whereDate('tglstripping', '>=', $startDate)->whereIn('coarri_cesa_flag', ['N', 'C', null]),
-        $only, 'kms'
-    );
+    {
+        $startDate = '2025-07-01';
+        $manifestes = $this->antrianCesa(
+            Manifest::with(['job'])->whereNotNull('tglstripping'),
+            fn ($q) => $q->whereDate('tglstripping', '>=', $startDate)->whereIn('coarri_cesa_flag', ['N', 'C', null]),
+            $only, 'kms'
+        );
 
-    foreach ($manifestes as $manifest) {
-        if (!$this->klaimCesa($manifest, 'coarri', $only !== null)) {
-            continue; // sedang dikirim proses lain
-        }
-
-        $data = $this->payloadKms($manifest, 'coari');
-        $respon = $this->request('post', $this->baseUrl . '/coarri-codeco-kemasan', $data);
-        $response = $respon->json();
-
-        if (isset($response['code']) && in_array($response['code'], [200, 201])) {
-            $status = 'Y';
-            $message = $response['detail'] ?? 'SUCCESS';
-        } else {
-            $this->catatTolakKms('coari', $manifest, $data, $respon);
-            $status = 'C';
-            $errors = [];
-            foreach ($response['data']['header']['errors'] ?? [] as $error) {
-                $errors[] = 'HEADER: ' . ($error['field'] ?? '-') . ' = ' . ($error['message'] ?? '-');
+        foreach ($manifestes as $manifest) {
+            if (!$this->klaimCesa($manifest, 'coarri', $only !== null)) {
+                continue; // sedang dikirim proses lain
             }
-            foreach ($response['data']['detil'] ?? [] as $detailError) {
-                foreach ($detailError['errors'] ?? [] as $error) {
-                    $errors[] = 'DETIL: ' . ($error['field'] ?? '-') . ' = ' . ($error['message'] ?? '-');
+
+            $data = $this->payloadKms($manifest, 'coari');
+            $respon = $this->request('post', $this->baseUrl . '/coarri-codeco-kemasan', $data);
+            $response = $respon->json();
+
+            if (isset($response['code']) && in_array($response['code'], [200, 201])) {
+                $status = 'Y';
+                $message = $response['detail'] ?? 'SUCCESS';
+            } else {
+                $this->catatTolakKms('coari', $manifest, $data, $respon);
+                $status = 'C';
+                $errors = [];
+                foreach ($response['data']['header']['errors'] ?? [] as $error) {
+                    $errors[] = 'HEADER: ' . ($error['field'] ?? '-') . ' = ' . ($error['message'] ?? '-');
+                }
+                foreach ($response['data']['detil'] ?? [] as $detailError) {
+                    foreach ($detailError['errors'] ?? [] as $error) {
+                        $errors[] = 'DETIL: ' . ($error['field'] ?? '-') . ' = ' . ($error['message'] ?? '-');
+                    }
+                }
+                $message = !empty($errors) ? implode("\n", $errors) : ($response['detail'] ?? $response['result'] ?? 'API ERROR');
+                if (empty($errors)) {
+                    $message .= $this->kolomKosongKms($data);
                 }
             }
-            $message = !empty($errors) ? implode("\n", $errors) : ($response['detail'] ?? $response['result'] ?? 'API ERROR');
-            if (empty($errors)) {
-                $message .= $this->kolomKosongKms($data);
-            }
-        }
 
-        $manifest->update([
-            'coarri_cesa_flag' => $status,
-            'coarri_cesa_time' => Carbon::now(),
-            'coarri_cesa_status' => $message,
-        ]);
+            $manifest->update([
+                'coarri_cesa_flag' => $status,
+                'coarri_cesa_time' => Carbon::now(),
+                'coarri_cesa_status' => $message,
+            ]);
+        }
+        return;
     }
-    return;
-}
 
-public function codecoKms(?array $only = null)
-{
-    $startDate = '2025-07-01';
-    $manifestes = $this->antrianCesa(
-        Manifest::with(['job'])->whereNotNull('tglrelease'),
-        fn ($q) => $q->whereDate('tglstripping', '>=', $startDate)->whereIn('codeco_cesa_flag', ['N', 'C', null]),
-        $only, 'kms'
-    );
+    public function codecoKms(?array $only = null)
+    {
+        $startDate = '2025-07-01';
+        $manifestes = $this->antrianCesa(
+            Manifest::with(['job'])->whereNotNull('tglrelease'),
+            fn ($q) => $q->whereDate('tglstripping', '>=', $startDate)->whereIn('codeco_cesa_flag', ['N', 'C', null]),
+            $only, 'kms'
+        );
 
-    foreach ($manifestes as $manifest) {
-        if (!$this->klaimCesa($manifest, 'codeco', $only !== null)) {
-            continue; // sedang dikirim proses lain
-        }
-
-        $data = $this->payloadKms($manifest, 'codeco');
-        $respon = $this->request('post', $this->baseUrl . '/coarri-codeco-kemasan', $data);
-        $response = $respon->json();
-
-        if (isset($response['code']) && in_array($response['code'], [200, 201])) {
-            $status = 'Y';
-            $message = $response['detail'] ?? 'SUCCESS';
-        } else {
-            $this->catatTolakKms('codeco', $manifest, $data, $respon);
-            $status = 'C';
-            $errors = [];
-            foreach ($response['data']['header']['errors'] ?? [] as $error) {
-                $errors[] = 'HEADER: ' . ($error['field'] ?? '-') . ' = ' . ($error['message'] ?? '-');
+        foreach ($manifestes as $manifest) {
+            if (!$this->klaimCesa($manifest, 'codeco', $only !== null)) {
+                continue; // sedang dikirim proses lain
             }
-            foreach ($response['data']['detil'] ?? [] as $detailError) {
-                foreach ($detailError['errors'] ?? [] as $error) {
-                    $errors[] = 'DETIL: ' . ($error['field'] ?? '-') . ' = ' . ($error['message'] ?? '-');
+
+            $data = $this->payloadKms($manifest, 'codeco');
+            $respon = $this->request('post', $this->baseUrl . '/coarri-codeco-kemasan', $data);
+            $response = $respon->json();
+
+            if (isset($response['code']) && in_array($response['code'], [200, 201])) {
+                $status = 'Y';
+                $message = $response['detail'] ?? 'SUCCESS';
+            } else {
+                $this->catatTolakKms('codeco', $manifest, $data, $respon);
+                $status = 'C';
+                $errors = [];
+                foreach ($response['data']['header']['errors'] ?? [] as $error) {
+                    $errors[] = 'HEADER: ' . ($error['field'] ?? '-') . ' = ' . ($error['message'] ?? '-');
+                }
+                foreach ($response['data']['detil'] ?? [] as $detailError) {
+                    foreach ($detailError['errors'] ?? [] as $error) {
+                        $errors[] = 'DETIL: ' . ($error['field'] ?? '-') . ' = ' . ($error['message'] ?? '-');
+                    }
+                }
+                $message = !empty($errors) ? implode("\n", $errors) : ($response['detail'] ?? $response['result'] ?? 'API ERROR');
+                if (empty($errors)) {
+                    $message .= $this->kolomKosongKms($data);
                 }
             }
-            $message = !empty($errors) ? implode("\n", $errors) : ($response['detail'] ?? $response['result'] ?? 'API ERROR');
-            if (empty($errors)) {
-                $message .= $this->kolomKosongKms($data);
-            }
-        }
 
-        $manifest->update([
-            'codeco_cesa_flag' => $status,
-            'codeco_cesa_time' => Carbon::now(),
-            'codeco_cesa_status' => $message,
-        ]);
+            $manifest->update([
+                'codeco_cesa_flag' => $status,
+                'codeco_cesa_time' => Carbon::now(),
+                'codeco_cesa_status' => $message,
+            ]);
+        }
+        return;
     }
-    return;
-}
 
     /**
      * Isi kiriman kemasan sesuai skema PIA /coarri-codeco-kemasan.
      * Nama field header KMS berbeda dengan container: nomorBc11 (bukan noBc11), ada
      * nomorPosBc11, dan tidak ada tanggalBc11 / tanggalBerangkat / kodeSaranaPengangkut.
      */
+    
     private function payloadKms($manifest, string $proses): array
     {
         $coari = $proses === 'coari';
         $job   = $manifest->job;
         $plp   = $job->dokplp;
-        $cont  = $manifest->cont;
+        $cont  = $manifest->cont;   
 
-        // semua nilai dikirim sebagai string; yang tidak ada datanya "" (bukan null), sama seperti kiriman CFS
+        // Semua nilai dikirim sebagai string
         $teks = function ($v, ?int $maks = null) {
             $v = trim((string) $v);
             return $maks ? mb_substr($v, 0, $maks) : $v;
-        };
-        $tgl   = fn ($v) => !empty($v) ? Carbon::parse($v)->format('d-m-Y') : '';
-        $waktu = fn ($t, $j) => !empty($t)
-            ? Carbon::parse($t)->format('d-m-Y') . 'T' . Carbon::parse($j ?: '00:00:00')->format('H:i:s')
-            : '';
-        $nopol = fn ($v) => mb_substr(preg_replace('/\s+/', '', (string) $v), 0, 12) ?: '-';
+        };  
+
+        // Formatter tanggal: dd-MM-yyyy
+        $formatTanggal = fn ($v) => !empty($v)
+            ? Carbon::parse($v)->format('d-m-Y')
+            : '';   
+
+        // Formatter tanggal dan waktu: dd-MM-yyyy HH:mm:ss
+        $formatWaktu = function ($tanggal, $jam) {
+            if (empty($tanggal)) {
+                return '';
+            }   
+
+            return Carbon::parse(
+                $tanggal . ' ' . ($jam ?: '00:00:00')
+            )->format('d-m-Y H:i:s');
+        };  
+
+        $nopol = fn ($v) => mb_substr(
+            preg_replace('/\s+/', '', (string) $v),
+            0,
+            12
+        ) ?: '-';   
 
         $nomorBc11    = $teks($job->tno_bc11);
-        $nomorPosBc11 = $teks($this->cariPosBc11($manifest, $job));
+        $nomorPosBc11 = $teks($this->cariPosBc11($manifest, $job)); 
 
+        // Waktu Coari / Codeco
         if ($coari) {
-            $waktuInOut = !empty($manifest->tglmasuk)
-                ? $waktu($manifest->tglmasuk, $manifest->jammasuk)
-                : $waktu($cont?->tglmasuk, $cont?->jammasuk);
+            $tglStripping = $manifest->tglstripping
+                ?: $cont?->tglstripping;    
+
+            $jamStripping = $manifest->jamstripping
+                ?: $cont?->jamstripping;    
+
+            $waktuInOut = $formatWaktu(
+                $tglStripping,
+                $jamStripping
+            );
         } else {
-            $waktuInOut = $waktu($manifest->tglrelease, $manifest->jamrelease);
-        }
+            $waktuInOut = $formatWaktu(
+                $manifest->tglrelease,
+                $manifest->jamrelease
+            );
+        }   
+
+        // Tanggal masuk container
+        $tglMasuk = $formatTanggal(
+            $cont?->tglmasuk ?: $manifest->tglmasuk
+        );  
+
+        // Segel BC
+        $segelP2 = !empty($manifest->nosegel)
+            && !empty($manifest->tanggal_segel_merah);  
+
+        $noSegel = $segelP2
+            ? $manifest->nosegel
+            : $cont?->nomor_segel_bc;   
+
+        $tglSegel = $segelP2
+            ? $manifest->tanggal_segel_merah
+            : $cont?->tgl_segel_bc; 
+
+        // Lokasi rak tempat barang manifest paling banyak ditaruh
+        $kodeTimbun = $manifest->items()
+            ->whereNotNull('lokasi_id')
+            ->with('rack')
+            ->get()
+            ->countBy(fn ($i) => trim((string) $i->rack?->name))
+            ->forget('')
+            ->sortDesc()
+            ->keys()
+            ->first()
+            ?: $manifest->Rack?->name;  
 
         return [
             "header" => [
@@ -3560,33 +3618,37 @@ public function codecoKms(?array $only = null)
                 "namaAngkut"     => $teks($plp?->nm_angkut),
                 "nomorVoyFlight" => $teks($plp?->no_voy_flight),
                 "callSign"       => $teks($plp?->call_sign),
-                "tanggalTiba"    => $tgl($plp?->tgl_tiba),
+                "tanggalTiba"    => $formatTanggal($plp?->tgl_tiba),
                 "kodeGudang"     => "INTI",
-                "nomorBc11"      => $nomorBc11,
+                "nomorBc11"      => $manifest->cont->job->tno_bc11 ?? null,
+                "tanggalBc11"    => !empty($manifest->cont->job->ttgl_bc11)
+                    ? $formatTanggal($manifest->cont->job->ttgl_bc11)
+                    : null,
                 "nomorPosBc11"   => $nomorPosBc11,
                 "refNumber"      => '1MUT' . date('ymdHis') . Str::upper(Str::random(2)),
+                "kodeSaranaAngkutInOut" => "1",
             ],
             "detil" => [[
                 "nomorBlAwb"            => $teks($manifest->nohbl),
-                "tanggalBlAwb"          => $tgl($manifest->tgl_hbl),
+                "tanggalBlAwb"          => $formatTanggal($manifest->tgl_hbl),
                 "nomorMasterBlAwb"      => $teks($job->nombl),
-                "tanggalMasterBlAwb"    => $tgl($job->tgl_master_bl),
+                "tanggalMasterBlAwb"    => $formatTanggal($job->tgl_master_bl),
                 "idConsignee"           => $teks($manifest->customer_id),
                 "consignee"             => $teks($manifest->customer?->name, 60),
                 "bruto"                 => (string) ($manifest->weight ?: 0),
                 "nomorBc11"             => $nomorBc11,
-                "tanggalBc11"           => $tgl($job->ttgl_bc11),
+                "tanggalBc11"           => $formatTanggal($job->ttgl_bc11),
                 "nomorPosBc11"          => $nomorPosBc11,
                 "kontainerAsal"         => $teks($manifest->nocontainer ?: $cont?->nocontainer),
                 "seriKemasan"           => "1",
                 "kodeKemasan"           => $teks($manifest->packing?->code),
                 "jumlahKemasan"         => $teks($manifest->quantity),
-                "kodeTimbun"            => $teks($manifest->kd_timbun),
+                "kodeTimbun"            => $teks($kodeTimbun) ?: "-",
                 "kodeDokumenInOut"      => $coari ? "3" : $teks($manifest->kd_dok_inout),
                 "nomorDokumenInOut"     => $teks($coari ? $job->noplp : $manifest->no_dok),
-                "tanggalDokumenInOut"   => $tgl($coari ? $job->ttgl_plp : $manifest->tgl_dok),
+                "tanggalDokumenInOut"   => $formatTanggal($coari ? $job->ttgl_plp : $manifest->tgl_dok),
                 "waktuInOut"            => $waktuInOut,
-                "kodeSaranaAngkutInOut" => "1", // sama seperti kiriman CFS
+                "kodeSaranaAngkutInOut" => "1",
                 "nomorPolisi"           => $nopol($coari
                     ? ($manifest->nopol_masuk ?: $manifest->nopol ?: $cont?->nopol)
                     : ($manifest->nopol_release ?: $manifest->nopol_mty)),
@@ -3596,14 +3658,15 @@ public function codecoKms(?array $only = null)
                 "gudangTujuan"          => "INTI",
                 "kodeKantor"            => $teks($plp?->kd_kantor),
                 "nomorDaftarPabean"     => $teks($job->noplp, 10),
-                "tanggalDaftarPabean"   => $tgl($job->ttgl_plp),
-                "nomorSegelBc"          => $teks($manifest->nomor_segel_bc),
-                "tanggalSegelBc"        => $tgl($manifest->tgl_segel_bc),
-                "nomorIjinTps"          => $teks($manifest->nomor_ijin_tps),
-                "tanggalIjinTps"        => $tgl($manifest->tanggal_ijin_tps),
+                "tanggalDaftarPabean"   => $formatTanggal($job->ttgl_plp),
+                "nomorSegelBc"          => $teks($noSegel) ?: "-",
+                "tanggalSegelBc"        => $formatTanggal($tglSegel) ?: $tglMasuk,
+                "nomorIjinTps"          => $teks($cont?->nomor_ijin_tps) ?: "-",
+                "tanggalIjinTps"        => $formatTanggal($cont?->tanggal_ijin_tps) ?: $tglMasuk,
             ]],
         ];
     }
+
 
     /**
      * Nomor pos BC 1.1 manifest. Urutan sumber: manifest, PLP (per HBL, lalu per container),
@@ -3621,7 +3684,7 @@ public function codecoKms(?array $only = null)
         $sama = fn ($a, $b) => trim((string) $a) !== '' && strcasecmp(trim((string) $a), trim((string) $b)) === 0;
 
         $pos = $plp->first(fn ($d) => $sama($d->no_bl_awb, $manifest->nohbl))
-            ?? $plp->first(fn ($d) => $sama($d->no_cont, $manifest->nocontainer));
+            ?? $plp->first(fn ($d) => $sama($d->no_cont, $manifest->nocontainer ?: $manifest->cont?->nocontainer));
         if ($pos) {
             return $pos->no_pos_bc11;
         }
@@ -3662,9 +3725,10 @@ public function codecoKms(?array $only = null)
     /** CESA kadang menolak tanpa menyebut field-nya, jadi catat field yang kita kirim kosong. */
     private function kolomKosongKms(array $data): string
     {
+        $cari   = fn (array $isi) => array_keys(array_filter($isi, fn ($v) => $v === null || $v === ''));
         $kosong = array_merge(
-            array_map(fn ($k) => "header.$k", array_keys($data['header'], '', true)),
-            array_keys($data['detil'][0], '', true)
+            array_map(fn ($k) => "header.$k", $cari($data['header'])),
+            $cari($data['detil'][0])
         );
 
         return $kosong ? "\n" . Str::limit('Field kosong: ' . implode(', ', $kosong), 180) : '';
