@@ -3415,313 +3415,169 @@ class BackController extends Controller
     public function coariKms()
     {
         $startDate = '2025-07-01';
-        $manifestes = Manifest::with(['job'])->whereNotNull('tglstripping')->whereDate('tglstripping', '>=', $startDate)->whereIn('coarri_cesa_flag', ['N', null])->take(20)->get();
+        $manifestes = Manifest::with(['job.dokplp', 'job.bongkar', 'job.muat', 'job.transit', 'customer'])
+            ->whereNotNull('tglstripping')
+            ->whereDate('tglstripping', '>=', $startDate)
+            ->where(function ($q) {
+                $q->where('coarri_cesa_flag', 'N')->orWhereNull('coarri_cesa_flag');
+            })
+            ->orderBy('tglstripping')
+            ->take(20)
+            ->get();
+
         foreach ($manifestes as $manifest) {
-            $manifest->update([
-                'coarri_cesa_flag' => 'P',
-                'coarri_cesa_time' => Carbon::now(),
-                'coarri_cesa_status' => 'PROCESSING',
-            ]);
-            $header = [
-                "kodeDokumen"         => "5",
-                "noBc11"              => $manifest->job->tno_bc11 ?? null,
-                "tanggalBc11"        => !empty($manifest->job->ttgl_bc11)
-                    ? Carbon::parse($manifest->job->ttgl_bc11)->format('d-m-Y')
-                    : null,
-                "nomorVoyFlight"      => $manifest->job->dokplp->no_voy_flight ?? null,
-                "tanggalBerangkat"    => !empty($manifest->job->tgl_berangkat)
-                    ? Carbon::parse($manifest->job->tgl_berangkat)->format('d-m-Y')
-                    : null,
-                "namaAngkut"          => $manifest->job->dokplp->nm_angkut ?? null,
-                "refNumber" => '1MUT' . date('ymdHis') . Str::upper(Str::random(2)),
-                "kodeSaranaPengangkut"=> $manifest->job->kode_sarana_pengangkut ?? null,
-                "kodeTps"             => "1MUT",
-                "tanggalTiba"         => !empty($manifest->job->dokplp->tgl_tiba)
-                    ? Carbon::parse($manifest->job->dokplp->tgl_tiba)->format('d-m-Y')
-                    : null,
-                "kodeGudang"          => "INTI",
-                "callSign"            => $manifest->job->dokplp->call_sign ?? null,
-            ];
-
-             $waktuInOut = null;
-
-            if (!empty($manifest->tglmasuk)) {
-                $tanggalMasuk = $manifest->tglmasuk;
-
-                $jamMasuk = !empty($manifest->jammasuk)
-                    ? $manifest->jammasuk
-                    : '00:00:00';
-
-                $waktuInOut = Carbon::parse(
-                    $tanggalMasuk . ' ' . $jamMasuk
-                )->format('d-m-Y H:i:s');
+            try {
+                $this->sendKmsManifest($manifest, 'coari');
+            } catch (\Throwable $e) {
+                $this->logKmsError('COARI', $manifest, $e);
             }
-
-            $kontainer = [];
-            $plpDetail = PLPdetail::where('plp_id', $manifest->job->plp_id)
-                ->where('no_cont', $manifest->nocontainer)
-                ->first();
-
-            $nomorPosBc11 = $plpDetail?->no_pos_bc11;
-
-            $kontainer[] = [
-                "tanggalSegelBc" => !empty($manifest->tgl_segel_bc)
-                    ? Carbon::parse($manifest->tgl_segel_bc)->format('d-m-Y')
-                    : Carbon::parse($manifest->tglmasuk)->format('d-m-Y'),
-                "tanggalDokumenInOut" => !empty($manifest->job->ttgl_plp)
-                    ? Carbon::parse($manifest->job->ttgl_plp)->format('d-m-Y')
-                    : null,
-                "tanggalBlAwb" => !empty($manifest->tgl_bl_awb)
-                    ? Carbon::parse($manifest->tgl_bl_awb)->format('d-m-Y')
-                    : null,
-                "flagKontainerKosong" => false,
-                "waktuInOut" => $waktuInOut,
-                "gudangTujuan" => "INTI",
-                "kodeDokumenInOut" => "3",
-                "ukuranKontainer" => $manifest->size,
-                "flagKontainer" => true,
-                "kodeTimbun" => null,
-                "noMasterBlAwb" => $manifest->job->nombl ?? null,
-                "pelabuhanBongkar" => $manifest->job->bongkar->kode ?? null,
-                "nomorDokumenInOut" => $manifest->job->noplp ?? null,
-                "nomorPolisi" => $manifest->nopol ?? '-',
-                "nomorIjinTps" => $manifest->nomor_ijin_tps ?? null,
-                "nomorPosBc11" => $nomorPosBc11 ?? null,
-                "tanggalMasterBlAwb" => !empty($manifest->job->tgl_master_bl)
-                    ? Carbon::parse($manifest->job->tgl_master_bl)->format('d-m-Y')
-                    : null,
-                "nomorSegelBc" => $manifest->nomor_segel_bc ?? '-',
-                "consignee" => $manifest->cust->name ?? '-',
-                "pelabuhanMuat" => $manifest->job->muat->kode ?? null,
-                "nomorDaftarPabean" => isset($manifest->job->noplp)
-                    ? substr($manifest->job->noplp, 0, 10)
-                    : null,
-                "noBlAwb" => $manifest->nobl ?? null,
-                "kodeKantor" => $manifest->job->dokplp->kd_kantor ?? null,
-                "nomorKontainer" => $manifest->nocontainer,
-                "idConsignee" => $manifest->cust_id ?? '-',
-                "jenisKontainer" => 'FCL',
-                "nomorSegel" => $manifest->seal->code ?? '-',
-                "isoCode" => $manifest->iso_code ?? null,
-                "tanggalDaftarPabean" => !empty($manifest->job->ttgl_plp)
-                    ? Carbon::parse($manifest->job->ttgl_plp)->format('d-m-Y')
-                    : null,
-                "pelabuhanTransit" => $manifest->job->transit->kode ?? null,
-                "bruto" => $manifest->weight ?? 0,
-                "tanggalIjinTps" => !empty($manifest->tanggal_ijin_tps)
-                    ? Carbon::parse($manifest->tanggal_ijin_tps)->format('d-m-Y')
-                    : null,
-            ];
-    
-            // dd($data);
-             $data = [
-                "header"     => $header,
-                "kontainer"  => $kontainer,
-            ];
-            $response = $this->request(
-                'post',
-                $this->baseUrl . '/coarri-codeco-container',
-                $data
-            )->json();
-
-            if (isset($response['code']) && in_array($response['code'], [200, 201])) {
-                $status = 'Y';
-            } else {
-                $status = 'C';
-            }
-            if (isset($response['code']) && in_array($response['code'], [200, 201])) {          
-                $status = 'Y';          
-                $message = $response['detail'] ?? 'SUCCESS';            
-            } else {            
-                $status = 'C';          
-                $errors = [];           
-                if (!empty($response['data']['header']['errors'])) {            
-                    foreach ($response['data']['header']['errors'] as $error) {         
-                        $field = $error['field'] ?? '-';
-                        $errorMessage = $error['message'] ?? '-';           
-                        $errors[] = "HEADER: {$field} = {$errorMessage}";
-                    }
-                }           
-                if (!empty($response['data']['kontainer'])) {           
-                    foreach ($response['data']['kontainer'] as $manifestError) {           
-                        if (!empty($manifestError['errors'])) {            
-                            foreach ($manifestError['errors'] as $error) {         
-                                $field = $error['field'] ?? '-';
-                                $errorMessage = $error['message'] ?? '-';           
-                                $errors[] = "CONTAINER: {$field} = {$errorMessage}";
-                            }
-                        }
-                    }
-                }           
-                $message = !empty($errors)
-                    ? implode("\n", $errors)
-                    : ($response['detail']
-                        ?? $response['result']
-                        ?? 'API ERROR');
-            }
-            $manifest->update([
-                'coarri_cesa_flag' => $status,
-                'coarri_cesa_time' => Carbon::now(),
-                'coarri_cesa_status' => $message,
-            ]);
         }
-        return;
+        return true;
     }
 
     public function codecoKms()
     {
         $startDate = '2025-07-01';
-        $manifestes = Manifest::with(['job'])->whereNotNull('tglrelease')->whereDate('tglstripping', '>=', $startDate)->whereIn('codeco_cesa_flag', ['N', null])->take(20)->get();
+        $manifestes = Manifest::with(['job.dokplp', 'job.bongkar', 'job.muat', 'job.transit', 'customer'])
+            ->whereNotNull('tglrelease')
+            ->whereDate('tglstripping', '>=', $startDate)
+            ->where(function ($q) {
+                $q->where('codeco_cesa_flag', 'N')->orWhereNull('codeco_cesa_flag');
+            })
+            ->orderBy('tglrelease')
+            ->take(20)
+            ->get();
+
         foreach ($manifestes as $manifest) {
-            $manifest->update([
-                'coarri_codeco_flag' => 'P',
-                'coarri_codeco_time' => Carbon::now(),
-                'coarri_codeco_status' => 'PROCESSING',
-            ]);
-            $header = [
-                "kodeDokumen"         => "6",
-                "noBc11"              => $manifest->job->tno_bc11 ?? null,
-                "tanggalBc11"        => !empty($manifest->job->ttgl_bc11)
-                    ? Carbon::parse($manifest->job->ttgl_bc11)->format('d-m-Y')
-                    : null,
-                "nomorVoyFlight"      => $manifest->job->dokplp->no_voy_flight ?? null,
-                "tanggalBerangkat"    => !empty($manifest->job->tgl_berangkat)
-                    ? Carbon::parse($manifest->job->tgl_berangkat)->format('d-m-Y')
-                    : null,
-                "namaAngkut"          => $manifest->job->dokplp->nm_angkut ?? null,
-                "refNumber" => '1MUT' . date('ymdHis') . Str::upper(Str::random(2)),
-                "kodeSaranaPengangkut"=> $manifest->job->kode_sarana_pengangkut ?? null,
-                "kodeTps"             => "1MUT",
-                "tanggalTiba"         => !empty($manifest->job->dokplp->tgl_tiba)
-                    ? Carbon::parse($manifest->job->dokplp->tgl_tiba)->format('d-m-Y')
-                    : null,
-                "kodeGudang"          => "INTI",
-                "callSign"            => $manifest->job->dokplp->call_sign ?? null,
-            ];
-
-             $waktuInOut = null;
-
-            if (!empty($manifest->tglmasuk)) {
-                $tanggalMasuk = $manifest->tglmasuk;
-
-                $jamMasuk = !empty($manifest->jammasuk)
-                    ? $manifest->jammasuk
-                    : '00:00:00';
-
-                $waktuInOut = Carbon::parse(
-                    $tanggalMasuk . ' ' . $jamMasuk
-                )->format('d-m-Y H:i:s');
+            try {
+                $this->sendKmsManifest($manifest, 'codeco');
+            } catch (\Throwable $e) {
+                $this->logKmsError('CODECO', $manifest, $e);
             }
-
-            $kontainer = [];
-            $plpDetail = PLPdetail::where('plp_id', $manifest->job->plp_id)
-                ->where('no_cont', $manifest->nocontainer)
-                ->first();
-
-            $nomorPosBc11 = $plpDetail?->no_pos_bc11;
-
-            $kontainer[] = [
-                "tanggalSegelBc" => !empty($manifest->tgl_segel_bc)
-                    ? Carbon::parse($manifest->tgl_segel_bc)->format('d-m-Y')
-                    : Carbon::parse($manifest->tglmasuk)->format('d-m-Y'),
-                "tanggalDokumenInOut" => !empty($manifest->tgl_dok)
-                    ? Carbon::parse($manifest->tgl_dok)->format('d-m-Y')
-                    : null,
-                "tanggalBlAwb" => !empty($manifest->tgl_bl_awb)
-                    ? Carbon::parse($manifest->tgl_bl_awb)->format('d-m-Y')
-                    : null,
-                "flagKontainerKosong" => false,
-                "waktuInOut" => $waktuInOut,
-                "gudangTujuan" => "INTI",
-                "kodeDokumenInOut" => $manifest->kd_dok_inout,
-                "ukuranKontainer" => $manifest->size,
-                "flagKontainer" => true,
-                "kodeTimbun" => null,
-                "noMasterBlAwb" => $manifest->job->nombl ?? null,
-                "pelabuhanBongkar" => $manifest->job->bongkar->kode ?? null,
-                "nomorDokumenInOut" => $manifest->no_dok ?? null,
-                "nomorPolisi" => $manifest->nopol ?? '-',
-                "nomorIjinTps" => $manifest->nomor_ijin_tps ?? null,
-                "nomorPosBc11" => $nomorPosBc11 ?? null,
-                "tanggalMasterBlAwb" => !empty($manifest->job->tgl_master_bl)
-                    ? Carbon::parse($manifest->job->tgl_master_bl)->format('d-m-Y')
-                    : null,
-                "nomorSegelBc" => $manifest->nomor_segel_bc ?? '-',
-                "consignee" => $manifest->cust->name ?? '-',
-                "pelabuhanMuat" => $manifest->job->muat->kode ?? null,
-                "nomorDaftarPabean" => isset($manifest->job->noplp)
-                    ? substr($manifest->job->noplp, 0, 10)
-                    : null,
-                "noBlAwb" => $manifest->nobl ?? null,
-                "kodeKantor" => $manifest->job->dokplp->kd_kantor ?? null,
-                "nomorKontainer" => $manifest->nocontainer,
-                "idConsignee" => $manifest->cust_id ?? '-',
-                "jenisKontainer" => 'FCL',
-                "nomorSegel" => $manifest->seal->code ?? '-',
-                "isoCode" => $manifest->iso_code ?? null,
-                "tanggalDaftarPabean" => !empty($manifest->job->ttgl_plp)
-                    ? Carbon::parse($manifest->job->ttgl_plp)->format('d-m-Y')
-                    : null,
-                "pelabuhanTransit" => $manifest->job->transit->kode ?? null,
-                "bruto" => $manifest->weight ?? 0,
-                "tanggalIjinTps" => !empty($manifest->tanggal_ijin_tps)
-                    ? Carbon::parse($manifest->tanggal_ijin_tps)->format('d-m-Y')
-                    : null,
-            ];
-    
-            // dd($data);
-             $data = [
-                "header"     => $header,
-                "kontainer"  => $kontainer,
-            ];
-            $response = $this->request(
-                'post',
-                $this->baseUrl . '/coarri-codeco-container',
-                $data
-            )->json();
-
-            if (isset($response['code']) && in_array($response['code'], [200, 201])) {
-                $status = 'Y';
-            } else {
-                $status = 'C';
-            }
-            if (isset($response['code']) && in_array($response['code'], [200, 201])) {          
-                $status = 'Y';          
-                $message = $response['detail'] ?? 'SUCCESS';            
-            } else {            
-                $status = 'C';          
-                $errors = [];           
-                if (!empty($response['data']['header']['errors'])) {            
-                    foreach ($response['data']['header']['errors'] as $error) {         
-                        $field = $error['field'] ?? '-';
-                        $errorMessage = $error['message'] ?? '-';           
-                        $errors[] = "HEADER: {$field} = {$errorMessage}";
-                    }
-                }           
-                if (!empty($response['data']['kontainer'])) {           
-                    foreach ($response['data']['kontainer'] as $manifestError) {           
-                        if (!empty($manifestError['errors'])) {            
-                            foreach ($manifestError['errors'] as $error) {         
-                                $field = $error['field'] ?? '-';
-                                $errorMessage = $error['message'] ?? '-';           
-                                $errors[] = "CONTAINER: {$field} = {$errorMessage}";
-                            }
-                        }
-                    }
-                }           
-                $message = !empty($errors)
-                    ? implode("\n", $errors)
-                    : ($response['detail']
-                        ?? $response['result']
-                        ?? 'API ERROR');
-            }
-            $manifest->update([
-                'coarri_cesa_flag' => $status,
-                'coarri_cesa_time' => Carbon::now(),
-                'coarri_cesa_status' => $message,
-            ]);
         }
-        return;
+        return true;
+    }
+
+    private function sendKmsManifest($manifest, $type)
+    {
+        $isCoari = $type === 'coari';
+        $flagField = $isCoari ? 'coarri_cesa_flag' : 'codeco_cesa_flag';
+        $timeField = $isCoari ? 'coarri_cesa_time' : 'codeco_cesa_time';
+        $statusField = $isCoari ? 'coarri_cesa_status' : 'codeco_cesa_status';
+
+        $manifest->update([
+            $flagField => 'P',
+            $timeField => Carbon::now(),
+            $statusField => 'PROCESSING',
+        ]);
+
+        $job = $manifest->job;
+        if (!$job) {
+            throw new \Exception('JobOrder tidak ditemukan');
+        }
+
+        $header = [
+            'kodeDokumen' => $isCoari ? '5' : '6',
+            'noBc11' => $job->tno_bc11 ?? null,
+            'tanggalBc11' => !empty($job->ttgl_bc11) ? Carbon::parse($job->ttgl_bc11)->format('d-m-Y') : null,
+            'nomorVoyFlight' => $job->dokplp->no_voy_flight ?? null,
+            'tanggalBerangkat' => !empty($job->tgl_berangkat) ? Carbon::parse($job->tgl_berangkat)->format('d-m-Y') : null,
+            'namaAngkut' => $job->dokplp->nm_angkut ?? null,
+            'refNumber' => '1MUT' . date('ymdHis') . Str::upper(Str::random(2)),
+            'kodeSaranaPengangkut' => $job->kode_sarana_pengangkut ?? null,
+            'kodeTps' => '1MUT',
+            'tanggalTiba' => !empty($job->dokplp->tgl_tiba) ? Carbon::parse($job->dokplp->tgl_tiba)->format('d-m-Y') : null,
+            'kodeGudang' => 'INTI',
+            'callSign' => $job->dokplp->call_sign ?? null,
+        ];
+
+        $waktuInOut = null;
+        if (!empty($manifest->tglmasuk)) {
+            $waktuInOut = Carbon::parse(
+                $manifest->tglmasuk . ' ' . ($manifest->jammasuk ?: '00:00:00')
+            )->format('d-m-Y H:i:s');
+        }
+
+        $plpDetail = PLPdetail::where('plp_id', $job->plp_id)
+            ->where('no_cont', $manifest->nocontainer)
+            ->first();
+
+        $kontainer = [[
+            'tanggalSegelBc' => !empty($manifest->tgl_segel_bc)
+                ? Carbon::parse($manifest->tgl_segel_bc)->format('d-m-Y')
+                : (!empty($manifest->tglmasuk) ? Carbon::parse($manifest->tglmasuk)->format('d-m-Y') : null),
+            'tanggalDokumenInOut' => !empty($isCoari ? $job->ttgl_plp : $manifest->tgl_dok)
+                ? Carbon::parse($isCoari ? $job->ttgl_plp : $manifest->tgl_dok)->format('d-m-Y')
+                : null,
+            'tanggalBlAwb' => !empty($manifest->tgl_bl_awb) ? Carbon::parse($manifest->tgl_bl_awb)->format('d-m-Y') : null,
+            'flagKontainerKosong' => false,
+            'waktuInOut' => $waktuInOut,
+            'gudangTujuan' => 'INTI',
+            'kodeDokumenInOut' => $isCoari ? '3' : $manifest->kd_dok_inout,
+            'ukuranKontainer' => $manifest->size,
+            'flagKontainer' => true,
+            'kodeTimbun' => null,
+            'noMasterBlAwb' => $job->nombl ?? null,
+            'pelabuhanBongkar' => $job->bongkar->kode ?? null,
+            'nomorDokumenInOut' => $isCoari ? ($job->noplp ?? null) : ($manifest->no_dok ?? null),
+            'nomorPolisi' => $manifest->nopol ?? '-',
+            'nomorIjinTps' => $manifest->nomor_ijin_tps ?? null,
+            'nomorPosBc11' => $plpDetail?->no_pos_bc11,
+            'tanggalMasterBlAwb' => !empty($job->tgl_master_bl) ? Carbon::parse($job->tgl_master_bl)->format('d-m-Y') : null,
+            'nomorSegelBc' => $manifest->nomor_segel_bc ?? '-',
+            'consignee' => $manifest->customer->name ?? '-',
+            'pelabuhanMuat' => $job->muat->kode ?? null,
+            'nomorDaftarPabean' => isset($job->noplp) ? substr($job->noplp, 0, 10) : null,
+            'noBlAwb' => $manifest->nobl ?? null,
+            'kodeKantor' => $job->dokplp->kd_kantor ?? null,
+            'nomorKontainer' => $manifest->nocontainer,
+            'idConsignee' => $manifest->cust_id ?? '-',
+            'jenisKontainer' => 'FCL',
+            'nomorSegel' => '-',
+            'isoCode' => $manifest->iso_code ?? null,
+            'tanggalDaftarPabean' => !empty($job->ttgl_plp) ? Carbon::parse($job->ttgl_plp)->format('d-m-Y') : null,
+            'pelabuhanTransit' => $job->transit->kode ?? null,
+            'bruto' => $manifest->weight ?? 0,
+            'tanggalIjinTps' => !empty($manifest->tanggal_ijin_tps) ? Carbon::parse($manifest->tanggal_ijin_tps)->format('d-m-Y') : null,
+        ]];
+
+        $response = $this->request('post', $this->baseUrl . '/coarri-codeco-container', [
+            'header' => $header,
+            'kontainer' => $kontainer,
+        ])->json() ?? [];
+
+        $status = isset($response['code']) && in_array($response['code'], [200, 201]) ? 'Y' : 'C';
+        $message = $response['detail'] ?? $response['result'] ?? 'API ERROR';
+
+        if ($status === 'C') {
+            $errors = [];
+            foreach ($response['data']['header']['errors'] ?? [] as $error) {
+                $errors[] = 'HEADER: ' . ($error['field'] ?? '-') . ' = ' . ($error['message'] ?? '-');
+            }
+            foreach ($response['data']['kontainer'] ?? [] as $containerError) {
+                foreach ($containerError['errors'] ?? [] as $error) {
+                    $errors[] = 'CONTAINER: ' . ($error['field'] ?? '-') . ' = ' . ($error['message'] ?? '-');
+                }
+            }
+            if (!empty($errors)) {
+                $message = implode("\n", $errors);
+            }
+        }
+
+        $manifest->update([
+            $flagField => $status,
+            $timeField => Carbon::now(),
+            $statusField => $message,
+        ]);
+    }
+
+    private function logKmsError($process, $manifest, \Throwable $e)
+    {
+        file_put_contents(
+            storage_path('logs/kms-error.log'),
+            '[' . now() . '] ' . $process . ' | Manifest ID: ' . $manifest->id . ' | Container: ' . $manifest->nocontainer . ' | ERROR: ' . $e->getMessage() . PHP_EOL,
+            FILE_APPEND | LOCK_EX
+        );
     }
 
     private function request($method, $url, $query = [])

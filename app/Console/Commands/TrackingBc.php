@@ -67,14 +67,14 @@ class TrackingBc extends Command
         
         try {
             $controller->coariKms();
-            $this->info('Coari executed successfully.');
+            $this->info('Coari KMS executed successfully.');
         } catch (\Throwable $e) {
             $this->logSendError('Coari KMS', $e);
         }
         
         try {
             $controller->codecoKms();
-            $this->info('Codeco executed successfully.');
+            $this->info('Codeco KMS executed successfully.');
         } catch (\Throwable $e) {
             $this->logSendError('Codeco KMS', $e);
         }
