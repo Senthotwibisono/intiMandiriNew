@@ -44,6 +44,9 @@ use App\Models\Customer;
 
 class BackController extends Controller
 {
+    /** Data berstatus P lebih lama dari ini (menit) dianggap macet dan boleh dikirim ulang. */
+    public const MENIT_MACET = 10;
+
     private $username = 'it-1mut1';
     private $password = 'P@ssw0rd123';
     private $apiKey   = '2d404382-449c-46bc-9084-d256a8cb3ab1'; // jika diperlukan
@@ -2777,16 +2780,18 @@ class BackController extends Controller
         return;
     }
 
-    public function coariCont()
+    public function coariCont(?array $only = null)
     {
         $startDate = '2025-07-01';
-        $containersFCL = ContF::with(['job'])->whereNotNull('tglmasuk')->whereDate('tglmasuk', '>=', $startDate)->whereIn('coarri_cesa_flag', ['N', 'C'])->take(20)->get();
+        $containersFCL = $this->antrianCesa(
+            ContF::with(['job'])->whereNotNull('tglmasuk'),
+            fn ($q) => $q->whereDate('tglmasuk', '>=', $startDate)->whereIn('coarri_cesa_flag', ['N', 'C']),
+            $only, 'fcl'
+        );
         foreach ($containersFCL as $container) {
-            $container->update([
-                'coarri_cesa_flag' => 'P',
-                'coarri_cesa_time' => Carbon::now(),
-                'coarri_cesa_status' => 'PROCESSING',
-            ]);
+            if (!$this->klaimCesa($container, 'coarri', $only !== null)) {
+                continue; // sedang dikirim proses lain
+            }
             $header = [
                 "kodeDokumen"         => "5",
                 "noBc11"              => $container->job->tno_bc11 ?? null,
@@ -2932,13 +2937,15 @@ class BackController extends Controller
         }
 
 
-        $containersLCL = Cont::with(['job'])->whereNotNull('tglmasuk')->whereDate('tglmasuk', '>=', $startDate)->whereIn('coarri_cesa_flag', ['N', 'C'])->take(20)->get();
+        $containersLCL = $this->antrianCesa(
+            Cont::with(['job'])->whereNotNull('tglmasuk'),
+            fn ($q) => $q->whereDate('tglmasuk', '>=', $startDate)->whereIn('coarri_cesa_flag', ['N', 'C']),
+            $only, 'lcl'
+        );
         foreach ($containersLCL as $container) {
-            $container->update([
-                'coarri_cesa_flag' => 'P',
-                'coarri_cesa_time' => Carbon::now(),
-                'coarri_cesa_status' => 'PROCESSING',
-            ]);
+            if (!$this->klaimCesa($container, 'coarri', $only !== null)) {
+                continue; // sedang dikirim proses lain
+            }
             $header = [
                 "kodeDokumen"         => "5",
                 "noBc11"              => $container->job->tno_bc11 ?? null,
@@ -3092,16 +3099,18 @@ class BackController extends Controller
         return;
     }
 
-    public function codecoCont()
+    public function codecoCont(?array $only = null)
     {
         $startDate = '2025-07-01';
-        $containersFCL = ContF::with(['job'])->whereNotNull('tglkeluar')->whereDate('tglmasuk', '>=', $startDate)->where('coarri_cesa_flag', 'Y')->whereiN('codeco_cesa_flag', ['N', 'C'])->take(20)->get();
+        $containersFCL = $this->antrianCesa(
+            ContF::with(['job'])->whereNotNull('tglkeluar')->where('coarri_cesa_flag', 'Y'),
+            fn ($q) => $q->whereDate('tglmasuk', '>=', $startDate)->whereIn('codeco_cesa_flag', ['N', 'C']),
+            $only, 'fcl'
+        );
         foreach ($containersFCL as $container) {
-            $container->update([
-                'codeco_cesa_flag' => 'P',
-                'codeco_cesa_time' => Carbon::now(),
-                'codeco_cesa_status' => 'PROCESSING',
-            ]);
+            if (!$this->klaimCesa($container, 'codeco', $only !== null)) {
+                continue; // sedang dikirim proses lain
+            }
             $header = [
                 "kodeDokumen"         => "6",
                 "noBc11"              => $container->job->tno_bc11 ?? null,
@@ -3252,13 +3261,15 @@ class BackController extends Controller
         }
 
 
-        $containersLCL = Cont::with(['job'])->whereNotNull('tglkeluar')->whereDate('tglmasuk', '>=', $startDate)->where('coarri_cesa_flag', 'Y')->whereIn('codeco_cesa_flag', ['N', 'C'])->take(20)->get();
+        $containersLCL = $this->antrianCesa(
+            Cont::with(['job'])->whereNotNull('tglkeluar')->where('coarri_cesa_flag', 'Y'),
+            fn ($q) => $q->whereDate('tglmasuk', '>=', $startDate)->whereIn('codeco_cesa_flag', ['N', 'C']),
+            $only, 'lcl'
+        );
         foreach ($containersLCL as $container) {
-            $container->update([
-                'codeco_cesa_flag' => 'P',
-                'codeco_cesa_time' => Carbon::now(),
-                'codeco_cesa_status' => 'PROCESSING',
-            ]);
+            if (!$this->klaimCesa($container, 'codeco', $only !== null)) {
+                continue; // sedang dikirim proses lain
+            }
             $header = [
                 "kodeDokumen"         => "6",
                 "noBc11"              => $container->job->tno_bc11 ?? null,
@@ -3412,21 +3423,19 @@ class BackController extends Controller
         return;
     }
 
-    public function coariKms()
+    public function coariKms(?array $only = null)
 {
     $startDate = '2025-07-01';
-    $manifestes = Manifest::with(['job'])
-        ->whereNotNull('tglstripping')
-        ->whereDate('tglstripping', '>=', $startDate)
-        ->whereIn('coarri_cesa_flag', ['N', 'C', null])
-        ->take(20)->get();
+    $manifestes = $this->antrianCesa(
+        Manifest::with(['job'])->whereNotNull('tglstripping'),
+        fn ($q) => $q->whereDate('tglstripping', '>=', $startDate)->whereIn('coarri_cesa_flag', ['N', 'C', null]),
+        $only, 'kms'
+    );
 
     foreach ($manifestes as $manifest) {
-        $manifest->update([
-            'coarri_cesa_flag' => 'P',
-            'coarri_cesa_time' => Carbon::now(),
-            'coarri_cesa_status' => 'PROCESSING',
-        ]);
+        if (!$this->klaimCesa($manifest, 'coarri', $only !== null)) {
+            continue; // sedang dikirim proses lain
+        }
 
         $job = $manifest->job;
         $plpDetail = PLPdetail::where('plp_id', $job->plp_id)
@@ -3511,21 +3520,19 @@ class BackController extends Controller
     return;
 }
 
-public function codecoKms()
+public function codecoKms(?array $only = null)
 {
     $startDate = '2025-07-01';
-    $manifestes = Manifest::with(['job'])
-        ->whereNotNull('tglrelease')
-        ->whereDate('tglstripping', '>=', $startDate)
-        ->whereIn('codeco_cesa_flag', ['N', 'C', null])
-        ->take(20)->get();
+    $manifestes = $this->antrianCesa(
+        Manifest::with(['job'])->whereNotNull('tglrelease'),
+        fn ($q) => $q->whereDate('tglstripping', '>=', $startDate)->whereIn('codeco_cesa_flag', ['N', 'C', null]),
+        $only, 'kms'
+    );
 
     foreach ($manifestes as $manifest) {
-        $manifest->update([
-            'codeco_cesa_flag' => 'P',
-            'codeco_cesa_time' => Carbon::now(),
-            'codeco_cesa_status' => 'PROCESSING',
-        ]);
+        if (!$this->klaimCesa($manifest, 'codeco', $only !== null)) {
+            continue; // sedang dikirim proses lain
+        }
 
         $job = $manifest->job;
         $plpDetail = PLPdetail::where('plp_id', $job->plp_id)
@@ -3609,6 +3616,55 @@ public function codecoKms()
     }
     return;
 }
+
+    /**
+     * Data yang akan dikirim ke CESA.
+     * - $only null  : antrian otomatis (scheduler), maksimal 20 data per putaran.
+     * - $only diisi : hanya id tertentu, dipakai halaman Monitoring CESA.
+     *                 Format: ['fcl' => [id], 'lcl' => [id], 'kms' => [id]]
+     */
+    private function antrianCesa($query, \Closure $filterOtomatis, ?array $only, string $jenis)
+    {
+        if ($only !== null) {
+            return $query->whereIn('id', $only[$jenis] ?? [])->get();
+        }
+
+        return $filterOtomatis($query)->take(20)->get();
+    }
+
+    /**
+     * Tandai data sebagai "sedang dikirim" (P) secara atomik, supaya scheduler dan
+     * kirim ulang manual tidak mengirim data yang sama bersamaan.
+     * Kirim manual boleh mengambil alih P yang macet lebih dari MENIT_MACET menit.
+     */
+    private function klaimCesa($model, string $prefix, bool $manual): bool
+    {
+        $flag = $prefix . '_cesa_flag';
+        $time = $prefix . '_cesa_time';
+        $now  = Carbon::now()->format('Y-m-d H:i:s');
+
+        $query = $model->newQuery()->whereKey($model->getKey());
+
+        if ($manual) {
+            $batas = Carbon::now()->subMinutes(self::MENIT_MACET)->format('Y-m-d H:i:s');
+            $query->where(fn ($q) => $q->whereNull($flag)
+                ->orWhere($flag, '!=', 'P')
+                ->orWhereNull($time)
+                ->orWhere($time, '<', $batas));
+        } else {
+            $query->where(fn ($q) => $q->whereNull($flag)->orWhereIn($flag, ['N', 'C']));
+        }
+
+        $baru = [$flag => 'P', $time => $now, $prefix . '_cesa_status' => 'PROCESSING'];
+
+        if ($query->update($baru) === 0) {
+            return false;
+        }
+
+        $model->forceFill($baru)->syncOriginal();
+
+        return true;
+    }
 
     private function logKmsError($process, $manifest, \Throwable $e)
     {

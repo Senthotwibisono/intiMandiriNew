@@ -46,6 +46,11 @@
             </li>
         </ul>
     </li>
+
+    <!-- Monitoring CESA -->
+    <li class="sidebar-item @if(Request::is('cesa/monitoring')) active @endif">
+        <a href="{{ route('cesa.monitoring.index') }}" class='sidebar-link'><i class="bi bi-broadcast"></i><span>Monitoring CESA</span></a>
+    </li>
     @endif
 
     <li class="sidebar-item has-sub @if(Request::is('pengiriman/*')) active @endif">
