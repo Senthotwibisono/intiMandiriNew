@@ -659,7 +659,7 @@ class DeliveryFCLController extends Controller
                         'message' => 'Dokumen tidak Diemukan!!',
                     ]);
                 }
-                $contDok = PabeanCont::where('pabean_id', $pabean->id)->where('no_cont', $cont->nocontianer)->where('size', $cont->size)->first();
+                $contDok = PabeanCont::where('pabean_id', $pabean->id)->where('no_cont', $cont->nocontainer)->where('size', $cont->size)->first();
                 if (!$cont) {
                     return response()->json([
                         'success' => false,

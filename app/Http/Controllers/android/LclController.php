@@ -38,7 +38,7 @@ class LclController extends Controller
     }
     public function indexStrippingManifest()
     {
-        $data['title'] = 'LCL || Stripping Mnifest';
+        $data['title'] = 'LCL || Stripping Manifest';
         $data['mans'] = Manifest::whereNot('tglmasuk', null)->where('tglbuangmty', null )->orderBy('endstripping', 'asc')->get();
         $data['kets'] = KP::where('kegiatan', '=', 'stripping')->get();
 

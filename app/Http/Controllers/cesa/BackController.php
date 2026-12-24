@@ -3415,7 +3415,7 @@ class BackController extends Controller
     public function coariKms()
     {
         $startDate = '2025-07-01';
-        $manifestes = Mnifest::with(['job'])->whereNotNull('tglstripping')->whereDate('tglstripping', '>=', $startDate)->whereIn('coarri_cesa_flag', ['N', null])->take(20)->get();
+        $manifestes = Manifest::with(['job'])->whereNotNull('tglstripping')->whereDate('tglstripping', '>=', $startDate)->whereIn('coarri_cesa_flag', ['N', null])->take(20)->get();
         foreach ($manifestes as $manifest) {
             $manifest->update([
                 'coarri_cesa_flag' => 'P',
@@ -3571,7 +3571,7 @@ class BackController extends Controller
     public function codecoKms()
     {
         $startDate = '2025-07-01';
-        $manifestes = Mnifest::with(['job'])->whereNotNull('tglrelease')->whereDate('tglstripping', '>=', $startDate)->whereIn('codeco_cesa_flag', ['N', null])->take(20)->get();
+        $manifestes = Manifest::with(['job'])->whereNotNull('tglrelease')->whereDate('tglstripping', '>=', $startDate)->whereIn('codeco_cesa_flag', ['N', null])->take(20)->get();
         foreach ($manifestes as $manifest) {
             $manifest->update([
                 'coarri_codeco_flag' => 'P',
