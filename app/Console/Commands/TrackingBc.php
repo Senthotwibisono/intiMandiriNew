@@ -23,6 +23,16 @@ class TrackingBc extends Command
     /**
      * Execute the console command.
      */
+
+    private function logSendError($process, \Throwable $e)
+    {
+        file_put_contents(
+            storage_path('logs/tracking-bc-error.log'),
+            '[' . now() . '] ' . $process . ' ERROR: ' . $e->getMessage() . PHP_EOL,
+            FILE_APPEND | LOCK_EX
+        );
+    }
+
     public function handle()
     {
         $controller = new BackController(); 
@@ -44,29 +54,29 @@ class TrackingBc extends Command
         try {
             $controller->coariCont();
             $this->info('Coari executed successfully.');
-        } catch (\Exception $e) {
-            \Log::error('Error in sendContainer: ' . $e->getMessage());
+        } catch (\Throwable $e) {
+            $this->logSendError('Coari Container', $e);
         }
-
+        
         try {
             $controller->codecoCont();
             $this->info('Codeco executed successfully.');
-        } catch (\Exception $e) {
-            \Log::error('Error in sendContainer: ' . $e->getMessage());
+        } catch (\Throwable $e) {
+            $this->logSendError('Codeco Container', $e);
         }
-
+        
         try {
             $controller->coariKms();
             $this->info('Coari executed successfully.');
-        } catch (\Exception $e) {
-            \Log::error('Error in send Kms: ' . $e->getMessage());
+        } catch (\Throwable $e) {
+            $this->logSendError('Coari KMS', $e);
         }
-
+        
         try {
             $controller->codecoKms();
             $this->info('Codeco executed successfully.');
-        } catch (\Exception $e) {
-            \Log::error('Error in sendKms: ' . $e->getMessage());
+        } catch (\Throwable $e) {
+            $this->logSendError('Codeco KMS', $e);
         }
 
         try {
