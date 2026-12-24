@@ -2867,7 +2867,7 @@ class BackController extends Controller
                     ? substr($container->job->noplp, 0, 10)
                     : null,
                 "noBlAwb" => $container->nobl ?? null,
-                "kodeKantor" => $container->job->dokplp->kd_kantor ?? '040300',
+                "kodeKantor" => $container->job->dokplp->kd_kantor ?? null,
                 "nomorKontainer" => $container->nocontainer,
                 "idConsignee" => $container->cust_id ?? '-',
                 "jenisKontainer" => 'FCL',
@@ -3021,7 +3021,7 @@ class BackController extends Controller
                     ? substr($container->job->noplp, 0, 10)
                     : null,
                 "noBlAwb" => $container->nobl ?? null,
-                "kodeKantor" => $container->job->dokplp->kd_kantor ?? '040300',
+                "kodeKantor" => $container->job->dokplp->kd_kantor ?? null,
                 "nomorKontainer" => $container->nocontainer,
                 "idConsignee" => $container->cust_id ?? '-',
                 "jenisKontainer" => 'LCL',
@@ -3184,7 +3184,7 @@ class BackController extends Controller
                 "pelabuhanMuat" => $container->job->muat->kode ?? null,
                 "nomorDaftarPabean" => $container->job->noplp ?? null,
                 "noBlAwb" => $container->nobl ?? null,
-                "kodeKantor" => $container->job->dokplp->kd_kantor ?? '040300',
+                "kodeKantor" => $container->job->dokplp->kd_kantor ?? null,
                 "nomorKontainer" => $container->nocontainer,
                 "idConsignee" => $container->cust_id ?? '-',
                 "jenisKontainer" => 'FCL',
@@ -3345,7 +3345,7 @@ class BackController extends Controller
                     ? substr($container->job->noplp, 0, 10)
                     : null,
                 "noBlAwb" => $container->nobl ?? null,
-                "kodeKantor" => $container->job->dokplp->kd_kantor ?? '040300',
+                "kodeKantor" => $container->job->dokplp->kd_kantor ?? null,
                 "nomorKontainer" => $container->nocontainer,
                 "idConsignee" => $container->cust_id ?? '-',
                 "jenisKontainer" => 'LCL',
@@ -3438,12 +3438,14 @@ class BackController extends Controller
         }
 
         $data = $this->payloadKms($manifest, 'coari');
-        $response = $this->request('post', $this->baseUrl . '/coarri-codeco-kemasan', $data)->json();
+        $respon = $this->request('post', $this->baseUrl . '/coarri-codeco-kemasan', $data);
+        $response = $respon->json();
 
         if (isset($response['code']) && in_array($response['code'], [200, 201])) {
             $status = 'Y';
             $message = $response['detail'] ?? 'SUCCESS';
         } else {
+            $this->catatTolakKms('coari', $manifest, $data, $respon);
             $status = 'C';
             $errors = [];
             foreach ($response['data']['header']['errors'] ?? [] as $error) {
@@ -3484,12 +3486,14 @@ public function codecoKms(?array $only = null)
         }
 
         $data = $this->payloadKms($manifest, 'codeco');
-        $response = $this->request('post', $this->baseUrl . '/coarri-codeco-kemasan', $data)->json();
+        $respon = $this->request('post', $this->baseUrl . '/coarri-codeco-kemasan', $data);
+        $response = $respon->json();
 
         if (isset($response['code']) && in_array($response['code'], [200, 201])) {
             $status = 'Y';
             $message = $response['detail'] ?? 'SUCCESS';
         } else {
+            $this->catatTolakKms('codeco', $manifest, $data, $respon);
             $status = 'C';
             $errors = [];
             foreach ($response['data']['header']['errors'] ?? [] as $error) {
@@ -3527,22 +3531,19 @@ public function codecoKms(?array $only = null)
         $plp   = $job->dokplp;
         $cont  = $manifest->cont;
 
-        $plpDetail = PLPdetail::where('plp_id', $job->plp_id)
-            ->where('no_cont', $manifest->nocontainer)->first();
-
-        // semua nilai dikirim sebagai string, kosong = null
+        // semua nilai dikirim sebagai string; yang tidak ada datanya "" (bukan null), sama seperti kiriman CFS
         $teks = function ($v, ?int $maks = null) {
             $v = trim((string) $v);
-            return $v === '' ? null : ($maks ? mb_substr($v, 0, $maks) : $v);
+            return $maks ? mb_substr($v, 0, $maks) : $v;
         };
-        $tgl   = fn ($v) => !empty($v) ? Carbon::parse($v)->format('d-m-Y') : null;
+        $tgl   = fn ($v) => !empty($v) ? Carbon::parse($v)->format('d-m-Y') : '';
         $waktu = fn ($t, $j) => !empty($t)
             ? Carbon::parse($t)->format('d-m-Y') . 'T' . Carbon::parse($j ?: '00:00:00')->format('H:i:s')
-            : null;
+            : '';
         $nopol = fn ($v) => mb_substr(preg_replace('/\s+/', '', (string) $v), 0, 12) ?: '-';
 
         $nomorBc11    = $teks($job->tno_bc11);
-        $nomorPosBc11 = $teks($manifest->no_pos_bc11 ?: $plpDetail?->no_pos_bc11);
+        $nomorPosBc11 = $teks($this->cariPosBc11($manifest, $job));
 
         if ($coari) {
             $waktuInOut = !empty($manifest->tglmasuk)
@@ -3580,12 +3581,12 @@ public function codecoKms(?array $only = null)
                 "seriKemasan"           => "1",
                 "kodeKemasan"           => $teks($manifest->packing?->code),
                 "jumlahKemasan"         => $teks($manifest->quantity),
-                "kodeTimbun"            => null,
+                "kodeTimbun"            => $teks($manifest->kd_timbun),
                 "kodeDokumenInOut"      => $coari ? "3" : $teks($manifest->kd_dok_inout),
                 "nomorDokumenInOut"     => $teks($coari ? $job->noplp : $manifest->no_dok),
                 "tanggalDokumenInOut"   => $tgl($coari ? $job->ttgl_plp : $manifest->tgl_dok),
                 "waktuInOut"            => $waktuInOut,
-                "kodeSaranaAngkutInOut" => null,
+                "kodeSaranaAngkutInOut" => "1", // sama seperti kiriman CFS
                 "nomorPolisi"           => $nopol($coari
                     ? ($manifest->nopol_masuk ?: $manifest->nopol ?: $cont?->nopol)
                     : ($manifest->nopol_release ?: $manifest->nopol_mty)),
@@ -3604,12 +3605,66 @@ public function codecoKms(?array $only = null)
         ];
     }
 
+    /**
+     * Nomor pos BC 1.1 manifest. Urutan sumber: manifest, PLP (per HBL, lalu per container),
+     * lalu dokumen SPPB / BC23 / Pabean / Manual dengan nomor HBL dan BC 1.1 yang sama.
+     */
+    private function cariPosBc11($manifest, $job): ?string
+    {
+        if (!empty($manifest->no_pos_bc11)) {
+            return $manifest->no_pos_bc11;
+        }
+
+        $plp = $job->plp_id
+            ? PLPdetail::where('plp_id', $job->plp_id)->get()->filter(fn ($d) => trim((string) $d->no_pos_bc11) !== '')
+            : collect();
+        $sama = fn ($a, $b) => trim((string) $a) !== '' && strcasecmp(trim((string) $a), trim((string) $b)) === 0;
+
+        $pos = $plp->first(fn ($d) => $sama($d->no_bl_awb, $manifest->nohbl))
+            ?? $plp->first(fn ($d) => $sama($d->no_cont, $manifest->nocontainer));
+        if ($pos) {
+            return $pos->no_pos_bc11;
+        }
+
+        if (empty($manifest->nohbl)) {
+            return null;
+        }
+
+        $bc11 = ltrim((string) $job->tno_bc11, '0');
+        foreach ([SPPB::class, BC23::class, Pabean::class, Manual::class] as $dok) {
+            $row = $dok::where('no_bl_awb', $manifest->nohbl)->whereNotNull('no_pos_bc11')
+                ->where('no_pos_bc11', '!=', '')->orderByDesc('id')->get()
+                ->first(fn ($d) => $bc11 !== '' && ltrim((string) $d->no_bc11, '0') === $bc11);
+            if ($row) {
+                return $row->no_pos_bc11;
+            }
+        }
+
+        return null;
+    }
+
+    /** Simpan kiriman KMS terakhir yang ditolak beserta respon mentah CESA (file ditimpa, tidak menumpuk). */
+    private function catatTolakKms(string $proses, $manifest, array $data, $respon): void
+    {
+        @file_put_contents(
+            storage_path("logs/cesa-kms-{$proses}-terakhir.json"),
+            json_encode([
+                'waktu'       => now()->format('Y-m-d H:i:s'),
+                'manifest_id' => $manifest->id,
+                'http_status' => $respon->status(),
+                'respon'      => $respon->json() ?? $respon->body(),
+                'kiriman'     => $data,
+            ], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
+            LOCK_EX
+        );
+    }
+
     /** CESA kadang menolak tanpa menyebut field-nya, jadi catat field yang kita kirim kosong. */
     private function kolomKosongKms(array $data): string
     {
         $kosong = array_merge(
-            array_map(fn ($k) => "header.$k", array_keys($data['header'], null, true)),
-            array_keys($data['detil'][0], null, true)
+            array_map(fn ($k) => "header.$k", array_keys($data['header'], '', true)),
+            array_keys($data['detil'][0], '', true)
         );
 
         return $kosong ? "\n" . Str::limit('Field kosong: ' . implode(', ', $kosong), 180) : '';
