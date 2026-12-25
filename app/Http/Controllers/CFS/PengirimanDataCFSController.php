@@ -43,10 +43,11 @@ class PengirimanDataCFSController extends Controller
     /* =====================================================================
      *  COARRI CONTAINER  →  POST /apijson/container
      * ===================================================================== */
-    public function CoariCont()
+    public function CoariCont(?array $ids = null)
     {
+        // $ids diisi dari menu Monitoring CFS (kirim ulang data tertentu); scheduler memanggil tanpa argumen
         $conts = Cont::whereNotNull('tglmasuk')
-            ->where('coari_cfs_flag', 'N')
+            ->when($ids, fn ($q) => $q->whereIn('id', $ids), fn ($q) => $q->where('coari_cfs_flag', 'N'))
             ->get();
 
         foreach ($conts as $cont) {
@@ -128,11 +129,11 @@ class PengirimanDataCFSController extends Controller
     /* =====================================================================
      *  COARRI KEMASAN  →  POST /apijson/kemasan  (kodeDokumen 5)
      * ===================================================================== */
-    public function CoariKMS()
+    public function CoariKMS(?array $ids = null)
     {
         $manifestes = Manifest::whereNotNull('tglstripping')
             ->whereNotNull('tgl_hbl')
-            ->where('coari_cfs_flag', 'N')
+            ->when($ids, fn ($q) => $q->whereIn('id', $ids), fn ($q) => $q->where('coari_cfs_flag', 'N'))
             ->take(50)
             ->get();
 
@@ -172,11 +173,11 @@ class PengirimanDataCFSController extends Controller
     /* =====================================================================
      *  CODECO KEMASAN  →  POST /apijson/kemasan  (kodeDokumen 6)
      * ===================================================================== */
-    public function CodecoKMS()
+    public function CodecoKMS(?array $ids = null)
     {
         $manifestes = Manifest::whereNotNull('tglstripping')
             ->whereNotNull('tglrelease')
-            ->where('codeco_cfs_flag', 'N')
+            ->when($ids, fn ($q) => $q->whereIn('id', $ids), fn ($q) => $q->where('codeco_cfs_flag', 'N'))
             ->get();
 
         foreach ($manifestes as $manifest) {
@@ -212,10 +213,10 @@ class PengirimanDataCFSController extends Controller
     /* =====================================================================
      *  DETAIL HBL  →  POST /apijson/kemasan_detail
      * ===================================================================== */
-    public function detilHouseBl()
+    public function detilHouseBl(?array $ids = null)
     {
         $manifestes = Manifest::whereNotNull('tglstripping')
-            ->where('detil_hbl_cfs_flag', 'N')
+            ->when($ids, fn ($q) => $q->whereIn('id', $ids), fn ($q) => $q->where('detil_hbl_cfs_flag', 'N'))
             ->take(100)
             ->get();
 

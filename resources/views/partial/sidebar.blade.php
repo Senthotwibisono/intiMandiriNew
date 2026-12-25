@@ -51,6 +51,13 @@
     <li class="sidebar-item @if(Request::is('cesa/monitoring')) active @endif">
         <a href="{{ route('cesa.monitoring.index') }}" class='sidebar-link'><i class="bi bi-broadcast"></i><span>Monitoring CESA</span></a>
     </li>
+
+    @if(Auth::user()->hasRole(['admin', 'adminLCL', 'tpsLCL']))
+    <!-- Monitoring CFS Center -->
+    <li class="sidebar-item @if(Request::is('cfs/monitoring')) active @endif">
+        <a href="{{ route('cfs.monitoring.index') }}" class='sidebar-link'><i class="bi bi-cloud-arrow-up"></i><span>Monitoring CFS</span></a>
+    </li>
+    @endif
     @endif
 
     <li class="sidebar-item has-sub @if(Request::is('pengiriman/*')) active @endif">
